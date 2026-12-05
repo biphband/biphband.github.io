@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>The Nutcracker Practice Tracks</title>
+  <title>Home for the Holidays Practice Tracks</title>
   <link rel="icon" href="https://cdn.glitch.global/bed65df6-4eb8-4247-853c-e198a6399561/icons%2FBGicon.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
@@ -369,6 +369,8 @@
       justify-content: center;
       gap: 15px;
       margin: 20px 0;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     button, select {
@@ -434,12 +436,6 @@
       transform: translateX(2px);
     }
 
-    .song-title {
-      font-weight: bold;
-      margin-top: 10px;
-      color: #d0d0d0;
-    }
-
     .loading-overlay {
       position: absolute;
       top: 0;
@@ -468,29 +464,28 @@
 </head>
 <body>
   <div class="hamburger-menu">
-    <menubutton class="menu-toggle" onclick="toggleMenu()">
+    <button class="menu-toggle" onclick="toggleMenu()">
       <span></span>
       <span></span>
       <span></span>
-    </menubutton>
+    </button>
     <div class="menu-items" id="menu-items">
       <div class="menu-title">BIPH Music</div>
-              <a href="https://biphband.github.io/">Home</a>
-            <a href="https://biphband.github.io/thenutcracker/">Nutcracker - Sheet Music</a>
-            <a href="https://biphband.github.io/practicetracks/">Nutcracker - Practice Tracks</a>
-            <a href="https://biphband.github.io/thenutcracker/overview/">Show Overview</a>
-            <a href="https://biphband.github.io/tuner/">Tuner</a>
-            <a href="mailto:garrison.tubbs-biph@basischina.com">Contact</a>
-      <div class="menu-footer"><img src="../../qr.png" alt="QR Code" class="qr-image">© Garrison Tubbs 2025</div>
+      <a href="https://biphband.github.io/">Home</a>
+      <a href="https://biphband.github.io/thenutcracker/">Nutcracker - Sheet Music</a>
+      <a href="https://biphband.github.io/practicetracks/">Home for the Holidays Practice Tracks</a>
+      <a href="https://biphband.github.io/thenutcracker/overview/">Show Overview</a>
+      <a href="https://biphband.github.io/tuner/">Tuner</a>
+      <a href="https://biphband.github.io/winterconcert/">Winter Concert 2026</a>
+      <a href="mailto:garrison.tubbs-biph@basischina.com">Contact</a>
+      <div class="menu-footer"><img src="../../qr.png" alt="QR Code" class="qr-image">© Garrison Tubbs 2026</div>
     </div>
   </div>
 
   <div class="container">
-    <h1 class="font-bold text-center mb-8">The Nutcracker Practice Tracks</h1>
+    <h1 class="font-bold text-center mb-8">Home for the Holidays Practice Tracks</h1>
     <div id="instrument-selection" class="space-y-6 mb-8"></div>
-    <div id="song-selection" class="space-y-6 mb-8" style="display: none;">
-      <div class="instrument-title"></div>
-    </div>
+    <div id="song-selection" class="space-y-6 mb-8" style="display: none;"></div>
     <div id="player-section" class="player-container" style="display: none;">
       <button id="song-back-btn" class="btn back-btn">Song Selection</button>
       <h1 id="player-title"></h1>
@@ -530,718 +525,549 @@
   </div>
 
   <script>
-const instruments = {
-  Strings: [
-    ['The Nutcracker_Violin_1_Parts.pdf', 'The Nutcracker_Violin_2_Parts.pdf', 'The Nutcracker_Violin_3_Parts.pdf'],
-    ['The Nutcracker_Cello_1_Parts.pdf', 'The Nutcracker_Cello_2_Parts.pdf', 'The Nutcracker_Cello_3_Parts.pdf'],
-    ['The Nutcracker_Contrabass_1_Parts.pdf', 'The Nutcracker_Contrabass_2_Parts.pdf']
-  ],
-  Woodwind: [
-    ['The Nutcracker_Piccolo_Parts.pdf', 'The Nutcracker_Flute_1_Parts.pdf'],
-    ['The Nutcracker_Flute_2_Parts.pdf', 'The Nutcracker_Flute_3_Parts.pdf'],
-    ['The Nutcracker_Clarinet_1_Parts.pdf', 'The Nutcracker_Clarinet_2_Parts.pdf', 'The Nutcracker_Clarinet_3_Parts.pdf'],
-    ['The Nutcracker_Bass_Clarinet_Parts.pdf', 'The Nutcracker_Bassoon_Parts.pdf'],
-    ['The Nutcracker_Alto_Sax_1_Parts.pdf', 'The Nutcracker_Alto_Sax_2_Parts.pdf', 'The Nutcracker_Tenor_Sax_Parts.pdf']
-  ],
-  Brass: [
-    ['The Nutcracker_Trumpet_1_Parts.pdf', 'The Nutcracker_Trumpet_2_Parts.pdf'],
-    ['The Nutcracker_Horn_1_Parts.pdf', 'The Nutcracker_Horn_2_Parts.pdf'],
-    ['The Nutcracker_Trombone_Parts.pdf', 'The Nutcracker_Euphonium_Parts.pdf'],
-    ['The Nutcracker_Tuba_Parts.pdf']
-  ],
-  Percussion: [
-    ['The Nutcracker_Glockenspiel_Parts.pdf', 'The Nutcracker_Vibraphone_Parts.pdf'],
-    ['The Nutcracker_Aux_Perc_1_Parts.pdf', 'The Nutcracker_Aux_Perc_2_Parts.pdf'],
-    ['The Nutcracker_Timpani_Parts.pdf', 'The Nutcracker_Piano_Parts.pdf']
+    // ==================== DIAGNOSTIC MODE ====================
+    const DIAGNOSTIC_MODE = true;
+
+    const instruments = {
+      Strings: [
+        ['Violin_1', 'Violin_2', 'Violin_3'],
+        ['Viola'],
+        ['Cello_1', 'Cello_2', 'Cello_3'],
+        ['Contrabass']
+      ],
+      Woodwind: [
+        ['Flute_1', 'Flute_2', 'Flute_3'],
+        ['Oboe'],
+        ['Clarinet_1', 'Clarinet_2'],
+        ['Bass_Clarinet'],
+        ['Alto_Sax_1', 'Alto_Sax_2', 'Tenor_Sax']
+      ],
+      Brass: [
+        ['Trumpet_1', 'Trumpet_2', 'Trumpet_3'],
+        ['Horn_1', 'Horn_2'],
+        ['Trombone'],
+        ['Tuba']
+      ],
+      Percussion: [
+        ['Percussion_1', 'Aux_Percussion'],
+        ['Drum_Kit', 'Timpani'],
+        ['Marimba', 'Glockenspiel']
+      ],
+      Other: [
+        ['Harp', 'Accordion'],
+        ['Piano'],
+        ['Soprano', 'Bass'],
+        ['Conductor']
+      ]
+    };
+
+    const songList = [
+      'The Grinch', 'The Snowman', 'Home Alone', 'A Charlie Brown Christmas',
+      'A Christmas Carol', 'Elf', 'The Polar Express'
+    ];
+
+    const songsWithMarkers = {
+  'The Grinch': [
+    { name: 'Who-ville m1',  time: 0 },
+    { name: 'Who-ville m17', time: 40 },
+    { name: 'Who-ville m23', time: 55 },
+    { name: 'Who-ville m39', time: 96 },
+    { name: 'Who-ville m48', time: 118 },
+    { name: 'Mr. Grinch m1', time: 141 }
   ]
 };
 
-const songList = [
-  '[ACT 1]', 'Overture', 'Scene 1', 'March', 'Arrival of Drosselmeyer',
-  'Grandfather Waltz', 'Clara and the Nutcracker', 'The Battle', 'Waltz of the Snowflakes',
-  '[ACT 2]', 'The Enchanted Palace', 'Dance of the Sugar Plum Fairy',
-  'Arrival of Clara and Prince', 'Russian Dance', 'Arabian Dance', 'Chinese Dance',
-  'Dance of the Reed Flutes', 'Mother Ginger', 'Waltz of the Flowers',
-  'Intrada', 'Final Waltz'
-];
+    // All instruments that appear in the file list
+    const PARTS_MANIFEST = {
+      "Violin_1": songList,
+      "Violin_2": songList,
+      "Violin_3": songList,
+      "Viola": songList,
+      "Cello_1": songList,
+      "Cello_2": songList,
+      "Cello_3": songList,
+      "Contrabass": songList,
+      "Flute_1": songList,
+      "Flute_2": songList,
+      "Flute_3": songList,
+      "Oboe": songList,
+      "Clarinet_1": songList,
+      "Clarinet_2": songList,
+      "Bass_Clarinet": songList,
+      "Alto_Sax_1": songList,
+      "Alto_Sax_2": songList,
+      "Tenor_Sax": songList,
+      "Trumpet_1": songList,
+      "Trumpet_2": songList,
+      "Trumpet_3": songList,
+      "Horn_1": songList,
+      "Horn_2": songList,
+      "Trombone": songList,
+      "Tuba": songList,
+      "Percussion_1": songList,
+      "Aux_Percussion": songList,
+      "Drum_Kit": songList,
+      "Timpani": songList,
+      "Marimba": songList,
+      "Glockenspiel": songList,
+      "Harp": songList,
+      "Accordion": ['Elf'], // only exists in Elf
+      "Piano": songList,
+      "Soprano": songList,
+      "Bass": songList,
+      "Conductor": songList
+    };
 
-const availableSongs = [
-  'Overture',
-  'Scene 1',
-  'March',
-  'Arrival of Drosselmeyer',
-  'Grandfather Waltz',
-  'Clara and the Nutcracker',
-  'The Battle',
-  'Waltz of the Snowflakes',
-  'The Enchanted Palace',
-  'Dance of the Sugar Plum Fairy',
-  'Arrival of Clara and Prince',
-  'Russian Dance',
-  'Arabian Dance',
-  'Chinese Dance',
-  'Dance of the Reed Flutes',
-  'Mother Ginger',
-  'Waltz of the Flowers',
-  'Intrada',
-  'Final Waltz'
-];
+    const instrumentSelection = document.getElementById('instrument-selection');
+    const songSelection = document.getElementById('song-selection');
+    const playerSection = document.getElementById('player-section');
+    const playerTitle = document.getElementById('player-title');
+    const waveformContainer = document.getElementById('waveform');
+    const measureListContainer = document.getElementById('measure-list-container');
 
-const songs = {
-  'Overture': [
-    { name: 'm1', time: 0 },
-    { name: 'm9', time: 17 },
-    { name: 'm17', time: 34 },
-    { name: 'm21', time: 43 },
-    { name: 'm29', time: 61 },
-    { name: 'm39', time: 82 },
-    { name: 'm46', time: 97 },
-    { name: 'm54', time: 114 },
-    { name: 'm66', time: 140 },
-    { name: 'm80', time: 171 }
-  ],
-  'Scene 1': [
-    { name: 'm1', time: 0 },
-    { name: 'm11', time: 20 },
-    { name: 'm19', time: 36 },
-    { name: 'm28', time: 54 },
-    { name: 'm31', time: 60 },
-    { name: 'm33', time: 64 },
-    { name: 'm41', time: 80 },
-    { name: 'm57', time: 118 },
-    { name: 'm65', time: 137 },
-    { name: 'm73', time: 152 },
-    { name: 'm79', time: 166 },
-    { name: 'm83', time: 174 },
-    { name: 'm88', time: 185 },
-    { name: 'm94', time: 198 },
-    { name: 'm100', time: 212 }
-  ],
-  'March': [
-    { name: 'm1', time: 0 },
-    { name: 'm17', time: 32 },
-    { name: 'm25', time: 48 },
-    { name: 'm33', time: 64 },
-    { name: 'm41', time: 80 },
-    { name: 'm49', time: 96 },
-    { name: 'm57', time: 112 },
-    { name: 'm65', time: 128 },
-    { name: 'm81', time: 160 }
-  ],
-  'Arrival of Drosselmeyer': [
-    { name: 'Mysterious Stranger M1', time: 0 },
-    { name: 'Mysterious Stranger M20', time: 33 },
-    { name: 'Mysterious Stranger M35', time: 59 },
-    { name: 'Presentation of Dolls M1', time: 79 },
-    { name: 'Presentation of Dolls M17', time: 97 },
-    { name: 'Presentation of Dolls M29', time: 111 },
-    { name: 'Dance of the Dolls M1', time: 119 },
-    { name: 'Dance of the Dolls M17', time: 136 },
-    { name: 'Dance of the Dolls M33', time: 152 },
-    { name: 'Dance of the Dolls M49', time: 169 },
-    { name: 'Introduction of Nutcracker M1', time: 180 },
-    { name: 'Introduction of Nutcracker M10', time: 208 },
-    { name: 'Introduction of Nutcracker M18', time: 230 },
-    { name: 'Introduction of Nutcracker M22', time: 243 },
-    { name: 'Drosselmeyer Consoles Clara M1', time: 258 },
-    { name: 'Drosselmeyer Consoles Clara M10', time: 287 },
-    { name: 'Drosselmeyer Consoles Clara M26', time: 316 },
-    { name: 'Drosselmeyer Consoles Clara M35', time: 328 },
-    { name: 'Drosselmeyer Consoles Clara M51', time: 357 }
-  ],
-  'Grandfather Waltz': [
-    { name: 'M1', time: 0 },
-    { name: 'M16', time: 27 },
-    { name: 'M33', time: 47 },
-    { name: 'M48', time: 67 },
-    { name: 'M53', time: 115 }
-  ],
-  'Clara and the Nutcracker': [
-    { name: 'm1', time: 0 },
-    { name: 'm17', time: 38 },
-    { name: 'm33', time: 76 },
-    { name: 'm36', time: 85 },
-    { name: 'm49', time: 117 },
-    { name: 'm71', time: 165 },
-    { name: 'm80', time: 200 },
-    { name: 'm101', time: 236 },
-    { name: 'm107', time: 246 },
-    { name: 'm127', time: 304 },
-    { name: 'm139', time: 339 },
-    { name: 'm151', time: 375 }
-  ],
-  'The Battle': [
-    { name: 'm1', time: 0 },
-    { name: 'm13', time: 20 },
-    { name: 'm25', time: 39 },
-    { name: 'm34', time: 53 },
-    { name: 'm42', time: 65 },
-    { name: 'm51', time: 79 },
-    { name: 'm63', time: 97 },
-    { name: 'm73', time: 113 },
-    { name: 'm82', time: 127 },
-    { name: 'm90', time: 139 },
-    { name: 'm107', time: 166 },
-    { name: 'm116', time: 182 }
-  ],
-'Waltz of the Snowflakes': [
-  { name: 'm1',   time: 0   },   // 0m0s
-  { name: 'M25',  time: 38  },   // 0m38s
-  { name: 'M37',  time: 46  },   // 0m46s
-  { name: 'M53',  time: 64  },   // 1m04s
-  { name: 'M68',  time: 82  },   // 1m22s
-  { name: 'M85',  time: 101 },   // 1m41s
-  { name: 'M101', time: 120 },   // 2m0s
-  { name: 'M117', time: 139 },   // 2m19s
-  { name: 'M133', time: 157 },   // 2m37s
-  { name: 'M148', time: 175 },   // 2m55s
-  { name: 'M165', time: 194 },   // 3m14s
-  { name: 'M182', time: 214 },   // 3m34s
-  { name: 'M198', time: 233 }    // 3m53s
-],
-'The Enchanted Palace': [
-  { name: 'M1', time: 0 },
-  { name: 'M5', time: 5 },
-  { name: 'M21', time: 43 },
-  { name: 'M43', time: 72 },
-  { name: 'M51', time: 82 },
-  { name: 'M67', time: 102 },
-  { name: 'M83', time: 123 }
-],
-  'Dance of the Sugar Plum Fairy': [
-    { name: 'm1', time: 0 },
-    { name: 'm5', time: 10 },
-    { name: 'm17', time: 40 },
-    { name: 'm21', time: 50 },
-    { name: 'm32', time: 79 },
-    { name: 'm37', time: 90 },
-    { name: 'm49', time: 121 }
-  ],
-'Arrival of Clara and Prince': [
-  { name: 'M1', time: 0 },
-  { name: 'M13', time: 40 },
-  { name: 'M21', time: 64 },
-  { name: 'M30', time: 90 }
-],
-  'Russian Dance': [
-    { name: 'm1', time: 0 },
-    { name: 'm17', time: 13 },
-    { name: 'm33', time: 27 },
-    { name: 'm49', time: 40 },
-    { name: 'm65', time: 54 }
-  ],
-  'Arabian Dance': [
-    { name: 'm1', time: 0 },
-    { name: 'm5', time: 8 },
-    { name: 'm14', time: 27 },
-    { name: 'm22', time: 44 },
-    { name: 'm33', time: 67 },
-    { name: 'm42', time: 86 },
-    { name: 'm50', time: 103 },
-    { name: 'm61', time: 127 },
-    { name: 'm70', time: 146 },
-    { name: 'm78', time: 163 },
-    { name: 'm86', time: 179 }
-  ],
-  'Chinese Dance': [
-    { name: 'm1', time: 0 },
-    { name: 'm19', time: 40 },
-    { name: 'm27', time: 57 }
-  ],
-  'Dance of the Reed Flutes': [
-    { name: 'm1', time: 0 },
-    { name: 'm19', time: 37 },
-    { name: 'm27', time: 54 },
-    { name: 'm43', time: 87 },
-    { name: 'm51', time: 104 },
-    { name: 'm60', time: 123 },
-    { name: 'm62', time: 127 }
-  ],
-  'Mother Ginger': [
-    { name: 'm1', time: 0 },
-    { name: 'm11', time: 19 },
-    { name: 'm19', time: 34 },
-    { name: 'm27', time: 49 },
-    { name: 'm35', time: 65 },
-    { name: 'm43', time: 91 },
-    { name: 'm52', time: 118 },
-    { name: 'm64', time: 138 },
-    { name: 'm76', time: 154 }
-  ],
-  'Waltz of the Flowers': [
-    { name: 'm1', time: 0 },
-    { name: 'm16', time: 21 },
-    { name: 'm34', time: 58 },
-    { name: 'm45', time: 70 },
-    { name: 'm54', time: 81 },
-    { name: 'm61', time: 89 },
-    { name: 'm70', time: 99 },
-    { name: 'm90', time: 137 },
-    { name: 'm106', time: 155 },
-    { name: 'm122', time: 174 },
-    { name: 'm142', time: 210 },
-    { name: 'm158', time: 349 },
-    { name: 'm172', time: 246 },
-    { name: 'm188', time: 264 },
-    { name: 'm204', time: 282 },
-    { name: 'm218', time: 299 },
-    { name: 'm226', time: 308 },
-    { name: 'm234', time: 318 },
-    { name: 'm242', time: 327 },
-    { name: 'm258', time: 346 },
-    { name: 'm278', time: 383 },
-    { name: 'm285', time: 391 },
-    { name: 'm294', time: 401 },
-    { name: 'm302', time: 411 },
-    { name: 'm310', time: 420 },
-    { name: 'm320', time: 432 },
-    { name: 'm326', time: 439 },
-    { name: 'm334', time: 448 },
-    { name: 'm342', time: 457 }
-  ],
-  'Intrada': [
-    { name: 'M1', time: 0 },
-    { name: 'M13', time: 48 },
-    { name: 'M24', time: 92 },
-    { name: 'M46', time: 161 },
-    { name: 'M50', time: 174 },
-    { name: 'M66', time: 228 },
-    { name: 'M70', time: 234 }
-  ],
-  'Final Waltz': [
-    { name: 'm1', time: 0 },
-    { name: 'm32', time: 27 },
-    { name: 'm59', time: 52 },
-    { name: 'm72', time: 63 },
-    { name: 'm80', time: 71 },
-    { name: 'm96', time: 85 },
-    { name: 'm121', time: 108 },
-    { name: 'm129', time: 115 },
-    { name: 'm137', time: 122 },
-    { name: 'm160', time: 143 },
-    { name: 'm178', time: 189 },
-    { name: 'm192', time: 207 },
-    { name: 'm208', time: 229 }
-  ]
-};
+    let playPauseBtn = document.getElementById('play-pause');
+    let speedSelect = document.getElementById('speed');
+    const currentTimeDisplay = document.getElementById('current-time');
+    const totalTimeDisplay = document.getElementById('total-time');
+    const zoomInBtn = document.getElementById('zoom-in');
+    const zoomOutBtn = document.getElementById('zoom-out');
+    const songBackBtn = document.getElementById('song-back-btn');
 
-const PARTS_MANIFEST = {
-  "Violin_1": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Violin_2": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Violin_3": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Cello_1": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Cello_2": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Cello_3": ["Overture","The Battle"],
-  "Contrabass_1": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Contrabass_2": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Piccolo": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Flute_1": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Flute_2": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Flute_3": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Arabian Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Clarinet_1": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Clarinet_2": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Clarinet_3": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Bass_Clarinet": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Bassoon": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Alto_Sax_1": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Alto_Sax_2": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Russian Dance","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Tenor_Sax": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Trumpet_1": [
-    "Scene 1",
-    "Arrival of Drosselmeyer",
-    "Clara and the Nutcracker",
-    "Arrival of Clara and Prince",
-    "Dance of the Reed Flutes",
-    "Mother Ginger",
-    "Waltz of the Flowers",
-    "Intrada",
-    "Final Waltz",
-    "Grandfather Waltz",
-    "March",
-    "The Battle",
-    "Waltz of the Snowflakes",
-    "Soldier Doll Dance",
-    "Tarantella",
-    "DOTSPF",
-    "The Enchanted Palace",
-    "Dance of the Sugar Plum Fairy"
-  ],
-  "Trumpet_2": [
-    "Scene 1",
-    "Arrival of Drosselmeyer",
-    "Clara and the Nutcracker",
-    "Arrival of Clara and Prince",
-    "Dance of the Reed Flutes",
-    "Mother Ginger",
-    "Waltz of the Flowers",
-    "Intrada",
-    "Final Waltz",
-    "Grandfather Waltz",
-    "March",
-    "The Battle",
-    "Waltz of the Snowflakes",
-    "Soldier Doll Dance",
-    "Tarantella",
-    "DOTSPF",
-    "The Enchanted Palace",
-    "Dance of the Sugar Plum Fairy"
-  ],
-  "Horn_1": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Arabian Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Horn_2": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Arabian Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Trombone": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Euphonium": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Tuba": ["Overture","Scene 1","March","Arrival of Drosselmeyer","Grandfather Waltz","Clara and the Nutcracker","The Battle","Waltz of the Snowflakes","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Glockenspiel": ["Overture","Chinese Dance","Russian Dance","Waltz of the Snowflakes","Waltz of the Flowers"],
-  "Vibraphone": ["Overture","Arrival of Drosselmeyer","Clara and the Nutcracker","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Arabian Dance","Chinese Dance","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz"],
-  "Aux_Perc_1": ["Overture","Arrival of Drosselmeyer","Clara and the Nutcracker","Dance of the Reed Flutes","Mother Ginger","Russian Dance","Waltz of the Flowers","Intrada","Final Waltz","Grandfather Waltz"],
-  "Aux_Perc_2": ["Dance of the Reed Flutes","Mother Ginger","Russian Dance","Waltz of the Flowers","Final Waltz"],
-  "Timpani": ["Scene 1","Clara and the Nutcracker","Arrival of Clara and Prince","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz","Grandfather Waltz"],
-  "Piano": ["Scene 1","Arrival of Drosselmeyer","Clara and the Nutcracker","The Enchanted Palace","Dance of the Sugar Plum Fairy","Arrival of Clara and Prince","Dance of the Reed Flutes","Mother Ginger","Waltz of the Flowers","Intrada","Final Waltz","Grandfather Waltz","March","Russian Dance"]
-};
+    let zoomLevel = 1;
+    let selectedInstrument = '';
+    let selectedSong = '';
+    let selectedFolder = 'practicetracks';
 
-const instrumentSelection = document.getElementById('instrument-selection');
-const songSelection = document.getElementById('song-selection');
-const playerSection = document.getElementById('player-section');
-const playerTitle = document.getElementById('player-title');
-const waveformContainer = document.getElementById('waveform');
-const measureListContainer = document.getElementById('measure-list-container');
-let playPauseBtn = document.getElementById('play-pause');
-let speedSelect = document.getElementById('speed');
-const currentTimeDisplay = document.getElementById('current-time');
-const totalTimeDisplay = document.getElementById('total-time');
-const zoomInBtn = document.getElementById('zoom-in');
-const zoomOutBtn = document.getElementById('zoom-out');
-const songBackBtn = document.getElementById('song-back-btn');
+    let isPlaying = false;
+    let pauseTime = 0;
 
-let zoomLevel = 1;
-let selectedInstrument = '';
-let selectedSong = '';
+    // ========== PLAYER STATE ==========
+    let wavesurferPart = null;
+    let wavesurferCombined = null;
+    let partObjectUrl = null;
+    let combinedObjectUrl = null;
+    let hiddenContainer = null;
 
-const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-let isPlaying = false;
-let pauseTime = 0;
+    const loadingOverlay = document.createElement('div');
+    loadingOverlay.className = 'loading-overlay';
+    loadingOverlay.textContent = 'Loading audio...';
+    waveformContainer.appendChild(loadingOverlay);
 
-// WaveSurfer instances
-const wavesurferPart = WaveSurfer.create({
-  container: '#waveform',
-  waveColor: '#6b8299',
-  progressColor: '#5e768e',
-  cursorColor: '#d0d0d0',
-  barWidth: 2,
-  height: 100,
-  responsive: true,
-  backgroundColor: '#2a3b4c',
-  normalize: true,
-  scrollParent: false,
-  audioContext: audioContext
-});
-
-const wavesurferCombined = WaveSurfer.create({
-  container: '#waveform',
-  waveColor: 'rgba(107, 130, 153, 0.5)',
-  progressColor: 'rgba(94, 118, 142, 0.5)',
-  cursorColor: '#d0d0d0',
-  barWidth: 2,
-  height: 100,
-  responsive: true,
-  backgroundColor: 'transparent',
-  normalize: true,
-  scrollParent: false,
-  audioContext: audioContext
-});
-
-const loadingOverlay = document.createElement('div');
-loadingOverlay.className = 'loading-overlay';
-loadingOverlay.textContent = 'Loading audio...';
-waveformContainer.appendChild(loadingOverlay);
-
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
-}
-
-function throttle(func, wait) {
-  let lastCall = 0;
-  return function (...args) {
-    const now = Date.now();
-    if (now - lastCall >= wait) {
-      func(...args);
-      lastCall = now;
+    function formatTime(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
     }
-  };
-}
 
-function syncPlay(offset = 0) {
-  if (isPlaying) return;
-  isPlaying = true;
-  playPauseBtn.textContent = 'Pause';
-  playPauseBtn.classList.add('playing');
-  playPauseBtn.disabled = false;
+    // ========== CLEANUP ==========
+    function destroyPlayers() {
+      if (wavesurferPart) {
+        try { wavesurferPart.destroy(); } catch (e) {}
+        wavesurferPart = null;
+      }
+      if (wavesurferCombined) {
+        try { wavesurferCombined.destroy(); } catch (e) {}
+        wavesurferCombined = null;
+      }
+      if (partObjectUrl) {
+        URL.revokeObjectURL(partObjectUrl);
+        partObjectUrl = null;
+      }
+      if (combinedObjectUrl) {
+        URL.revokeObjectURL(combinedObjectUrl);
+        combinedObjectUrl = null;
+      }
+      if (hiddenContainer && hiddenContainer.parentNode) {
+        hiddenContainer.parentNode.removeChild(hiddenContainer);
+        hiddenContainer = null;
+      }
+      isPlaying = false;
+      pauseTime = 0;
+    }
 
-  const speed = parseFloat(speedSelect.value);
-  wavesurferPart.setPlaybackRate(speed);
-  wavesurferCombined.setPlaybackRate(speed);
+    // ========== CREATE PLAYERS ==========
+    function createPlayers() {
+      destroyPlayers();
 
-  if (wavesurferPart.getVolume() > 0) wavesurferPart.play(offset);
-  if (wavesurferCombined.getVolume() > 0) wavesurferCombined.play(offset);
-}
+      wavesurferPart = WaveSurfer.create({
+        container: '#waveform',
+        waveColor: '#6b8299',
+        progressColor: '#5e768e',
+        cursorColor: '#d0d0d0',
+        barWidth: 2,
+        height: 100,
+        normalize: true,
+        backend: 'WebAudio'
+      });
 
-function syncPause() {
-  if (!isPlaying) return;
-  isPlaying = false;
-  pauseTime = wavesurferPart.getCurrentTime();
-  wavesurferPart.pause();
-  wavesurferCombined.pause();
-  playPauseBtn.textContent = 'Play';
-  playPauseBtn.classList.remove('playing');
-}
+      hiddenContainer = document.createElement('div');
+      hiddenContainer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;';
+      document.body.appendChild(hiddenContainer);
 
-function syncSetTime(time) {
-  const wasPlaying = isPlaying;
-  if (isPlaying) {
-    wavesurferPart.pause();
-    wavesurferCombined.pause();
-    isPlaying = false;
-  }
-  pauseTime = time;
-  wavesurferPart.setTime(time);
-  wavesurferCombined.setTime(time);
-  currentTimeDisplay.textContent = formatTime(time);
-  if (wasPlaying) syncPlay(time);
-}
+      wavesurferCombined = WaveSurfer.create({
+        container: hiddenContainer,
+        height: 0,
+        normalize: true,
+        backend: 'WebAudio'
+      });
+    }
 
-// ——— INSTRUMENT SELECTION (unchanged) ———
-function showInstrumentSelection() {
-  instrumentSelection.style.display = 'block';
-  songSelection.style.display = 'none';
-  playerSection.style.display = 'none';
-  history.pushState({}, '', window.location.pathname);
-  instrumentSelection.innerHTML = '';
+    // ========== SYNC CONTROLS ==========
+    function syncPlay(offset = 0) {
+      if (isPlaying || !wavesurferPart) return;
+      isPlaying = true;
+      playPauseBtn.textContent = 'Pause';
+      playPauseBtn.classList.add('playing');
+      playPauseBtn.disabled = false;
 
-  for (const [family, groups] of Object.entries(instruments)) {
-    if (groups.flat().length === 0) continue;
-    const familyDiv = document.createElement('div');
-    familyDiv.className = 'family-section';
-    familyDiv.innerHTML = `<h3 class="family-title">${family}</h3>`;
+      const speed = parseFloat(speedSelect.value);
+      wavesurferPart.setPlaybackRate(speed);
+      if (wavesurferCombined) wavesurferCombined.setPlaybackRate(speed);
 
-    groups.forEach(group => {
-      const groupDiv = document.createElement('div');
-      groupDiv.className = 'instrument-group';
-      group.forEach(file => {
-        let name = file.replace('The Nutcracker_', '').replace('_Parts.pdf', '').replace(/_/g, ' ');
-        if (name === 'Tenor Saxophone') name = 'Tenor Sax';
-        name = name.replace(/\b\w/g, l => l.toUpperCase());
+      wavesurferPart.play(offset);
+      if (wavesurferCombined && wavesurferCombined.getVolume() > 0.001) {
+        wavesurferCombined.play(offset);
+      }
+    }
+
+    function syncPause() {
+      if (!isPlaying) return;
+      isPlaying = false;
+      if (wavesurferPart) {
+        pauseTime = wavesurferPart.getCurrentTime();
+        wavesurferPart.pause();
+      }
+      if (wavesurferCombined) wavesurferCombined.pause();
+      playPauseBtn.textContent = 'Play';
+      playPauseBtn.classList.remove('playing');
+    }
+
+    function syncSetTime(time) {
+      const wasPlaying = isPlaying;
+      if (isPlaying) {
+        if (wavesurferPart) wavesurferPart.pause();
+        if (wavesurferCombined) wavesurferCombined.pause();
+        isPlaying = false;
+      }
+      pauseTime = time;
+      if (wavesurferPart) wavesurferPart.setTime(time);
+      if (wavesurferCombined) wavesurferCombined.setTime(time);
+      currentTimeDisplay.textContent = formatTime(time);
+      if (wasPlaying) syncPlay(time);
+    }
+
+    // ========== UI NAVIGATION ==========
+    function showInstrumentSelection() {
+      destroyPlayers();
+      instrumentSelection.style.display = 'block';
+      songSelection.style.display = 'none';
+      playerSection.style.display = 'none';
+      history.pushState({}, '', window.location.pathname);
+      instrumentSelection.innerHTML = '';
+
+      for (const [family, groups] of Object.entries(instruments)) {
+        if (groups.flat().length === 0) continue;
+        const familyDiv = document.createElement('div');
+        familyDiv.className = 'family-section';
+        familyDiv.innerHTML = `<h3 class="family-title">${family}</h3>`;
+
+        groups.forEach(group => {
+          const groupDiv = document.createElement('div');
+          groupDiv.className = 'instrument-group';
+          group.forEach(file => {
+            let name = file
+              .replace(/_/g, ' ')
+              .replace(/Saxophone/g, 'Sax')
+              .split(' ')
+              .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+              .join(' ');
+
+            const btn = document.createElement('button');
+            btn.className = 'btn';
+            btn.textContent = name;
+            btn.addEventListener('click', () => {
+              selectedInstrument = file;
+              showSongSelection();
+            });
+            groupDiv.appendChild(btn);
+          });
+          familyDiv.appendChild(groupDiv);
+        });
+        instrumentSelection.appendChild(familyDiv);
+      }
+    }
+
+    function showSongSelection() {
+      destroyPlayers();
+      instrumentSelection.style.display = 'none';
+      songSelection.style.display = 'block';
+      playerSection.style.display = 'none';
+      history.pushState({}, '', `?instrument=${encodeURIComponent(selectedInstrument)}`);
+      songSelection.innerHTML = '';
+
+      const familyDiv = document.createElement('div');
+      familyDiv.className = 'family-section';
+
+      const backBtn = document.createElement('button');
+      backBtn.id = 'instrument-back-btn';
+      backBtn.className = 'btn back-btn';
+      backBtn.textContent = 'Instrument Selection';
+      backBtn.addEventListener('click', showInstrumentSelection);
+      familyDiv.appendChild(backBtn);
+
+      const title = document.createElement('div');
+      title.className = 'instrument-title';
+      title.textContent = selectedInstrument.replace(/_/g, ' ');
+      familyDiv.appendChild(title);
+
+      const columnsDiv = document.createElement('div');
+      columnsDiv.className = 'song-columns';
+      const act1Col = document.createElement('div');
+      act1Col.className = 'song-column';
+
+      const availableSongsList = PARTS_MANIFEST[selectedInstrument] || songList;
+
+      for (const item of songList) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'instrument-group';
 
         const btn = document.createElement('button');
         btn.className = 'btn';
-        btn.textContent = name;
-        btn.addEventListener('click', () => {
-          selectedInstrument = file.replace('The Nutcracker_', '').replace('_Parts.pdf', '');
-          showSongSelection();
-        });
-        groupDiv.appendChild(btn);
-      });
-      familyDiv.appendChild(groupDiv);
-    });
-    instrumentSelection.appendChild(familyDiv);
-  }
-}
+        btn.textContent = item;
 
-async function showSongSelection() {
-  instrumentSelection.style.display = 'none';
-  songSelection.style.display = 'block';
-  playerSection.style.display = 'none';
-  history.pushState({}, '', `?instrument=${encodeURIComponent(selectedInstrument)}`);
-  songSelection.innerHTML = '';
-
-  const familyDiv = document.createElement('div');
-  familyDiv.className = 'family-section';
-
-  // Back button
-  const backBtn = document.createElement('button');
-  backBtn.id = 'instrument-back-btn';
-  backBtn.className = 'btn back-btn';
-  backBtn.textContent = 'Instrument Selection';
-  backBtn.addEventListener('click', showInstrumentSelection);
-  familyDiv.appendChild(backBtn);
-
-  // Title
-  const title = document.createElement('div');
-  title.className = 'instrument-title';
-  title.textContent = selectedInstrument.replace(/_/g, ' ');
-  familyDiv.appendChild(title);
-
-  const columnsDiv = document.createElement('div');
-  columnsDiv.className = 'song-columns';
-  const act1Col = document.createElement('div');
-  act1Col.className = 'song-column';
-  const act2Col = document.createElement('div');
-  act2Col.className = 'song-column';
-  let currentCol = act1Col;
-
-  const availableSongs = PARTS_MANIFEST[selectedInstrument] || [];
-
-  for (const item of songList) {
-    if (item.startsWith('[ACT')) {
-      const h = document.createElement('div');
-      h.className = item === '[ACT 1]' ? 'Act 1' : 'Act 2';
-      h.className = 'song-header';
-      (item === '[ACT 1]' ? act1Col : act2Col).appendChild(h);
-      if (item === '[ACT 2]') currentCol = act2Col;
-      continue;
-    }
-
-    const wrapper = document.createElement('div');
-    wrapper.className = 'instrument-group';
-
-    const btn = document.createElement('button');
-    btn.className = 'btn';
-    btn.textContent = item;
-
-    if (!availableSongs.includes(item)) {
-      btn.classList.add('disabled');
-      btn.disabled = true;
-    } else {
-      btn.addEventListener('click', () => {
-        selectedSong = item;
-        showPlayer();
-      });
-    }
-
-    wrapper.appendChild(btn);
-    currentCol.appendChild(wrapper);
-  }
-
-  columnsDiv.appendChild(act1Col);
-  columnsDiv.appendChild(act2Col);
-  familyDiv.appendChild(columnsDiv);
-  songSelection.appendChild(familyDiv);
-}
-
-// ——— PLAYER — unchanged except tiny cleanup ———
-async function showPlayer() {
-  if (!selectedSong || !selectedInstrument) return;
-
-  const normInst = selectedInstrument
-    .replace('Trombone 1', 'Trombone')
-    .replace('Tenor_Saxophone', 'Tenor_Sax');
-
-  let baseSong = selectedSong;
-  if (selectedSong === 'Waltz of the Flowers') baseSong = 'WOTF';
-  if (selectedSong === 'Dance of the Sugar Plum Fairy') baseSong = 'DOTSPF';
-  if (selectedSong === 'Overture') baseSong = 'Nutcracker Overture';
-  if (selectedSong === 'The Enchanted Palace') baseSong = 'Enchanted Palace';
-
-  const combinedFile = `practicetracks/${baseSong}.mp3`;
-  const partFile = `practicetracks/${baseSong}-${normInst}.mp3`;
-
-  instrumentSelection.style.display = 'none';
-  songSelection.style.display = 'none';
-  playerSection.style.display = 'block';
-  playerTitle.textContent = `${selectedInstrument.replace(/_/g, ' ')} - ${selectedSong}`;
-
-  // Build measure list
-  measureListContainer.innerHTML = '';
-  const ul = document.createElement('ul');
-  (songs[selectedSong] || []).forEach(m => {
-    const li = document.createElement('li');
-    li.textContent = m.name;
-    li.dataset.time = m.time;
-    li.addEventListener('click', () => syncSetTime(m.time));
-    ul.appendChild(li);
-  });
-  measureListContainer.appendChild(ul);
-
-  loadingOverlay.style.display = 'flex';
-  loadingOverlay.textContent = 'Loading audio...';
-
-  try {
-    const [partRes, combRes] = await Promise.all([
-      fetch(partFile, { method: 'HEAD' }).catch(() => ({ ok: false })),
-      fetch(combinedFile, { method: 'HEAD' }).catch(() => ({ ok: false }))
-    ]);
-
-    if (partRes.ok) wavesurferPart.load(partFile);
-    if (combRes.ok) wavesurferCombined.load(combinedFile);
-
-    if (!partRes.ok) {
-      loadingOverlay.textContent = 'Part not available';
-      return;
-    }
-
-    loadingOverlay.style.display = 'none';
-    playPauseBtn.disabled = false;
-
-    wavesurferPart.on('ready', () => {
-      const dur = wavesurferPart.getDuration();
-      totalTimeDisplay.textContent = formatTime(dur);
-      wavesurferPart.zoom(waveformContainer.clientWidth / dur);
-      wavesurferCombined.zoom(waveformContainer.clientWidth / dur);
-      zoomLevel = 1;
-    });
-
-    wavesurferPart.on('timeupdate', () => {
-      const t = wavesurferPart.getCurrentTime();
-      currentTimeDisplay.textContent = formatTime(t);
-      if (isPlaying && wavesurferCombined.getVolume() > 0) {
-        if (Math.abs(wavesurferCombined.getCurrentTime() - t) > 0.05) {
-          wavesurferCombined.setTime(t);
+        if (!availableSongsList.includes(item)) {
+          btn.classList.add('disabled');
+          btn.disabled = true;
+        } else {
+          btn.addEventListener('click', () => {
+            selectedSong = item;
+            showPlayer();
+          });
         }
+
+        wrapper.appendChild(btn);
+        act1Col.appendChild(wrapper);
       }
+
+      columnsDiv.appendChild(act1Col);
+      familyDiv.appendChild(columnsDiv);
+      songSelection.appendChild(familyDiv);
+    }
+
+    // ========== MAIN PLAYER ==========
+    async function showPlayer() {
+      if (!selectedSong || !selectedInstrument) return;
+
+      // ========== SIMPLIFIED PATH (flat practicetracks folder) ==========
+const instrumentFileMap = {
+  'Violin_1': 'Violin_1',
+  'Violin_2': 'Violin_2',
+  'Violin_3': 'Violin_3',
+  'Viola': 'Viola',
+  'Cello_1': 'Cello_1',
+  'Cello_2': 'Cello_2',
+  'Cello_3': 'Cello_3',
+  'Contrabass': 'Contrabass',
+  'Flute_1': 'Flute_1',
+  'Flute_2': 'Flute_2',
+  'Flute_3': 'Flute_3',
+  'Oboe': 'Oboe',
+  'Clarinet_1': 'Clarinet_1',
+  'Clarinet_2': 'Clarinet_2',
+  'Bass_Clarinet': 'Bass_Clarinet',
+  'Alto_Sax_1': 'Alto_Sax_1',
+  'Alto_Sax_2': 'Alto_Sax_2',
+  'Tenor_Sax': 'Tenor_Sax',
+  'Trumpet_1': 'Trumpet_1',
+  'Trumpet_2': 'Trumpet_2',
+  'Trumpet_3': 'Trumpet_3',
+  'Horn_1': 'Horn_1',
+  'Horn_2': 'Horn_2',
+  'Trombone': 'Trombone',
+  'Tuba': 'Tuba',
+  'Percussion_1': 'Percussion_1',
+  'Aux_Percussion': 'Aux_Percussion',
+  'Drum_Kit': 'Drum_Kit',
+  'Timpani': 'Timpani',
+  'Marimba': 'Marimba',
+  'Glockenspiel': 'Glockenspiel',
+  'Harp': 'Harp',
+  'Accordion': 'Accordion',
+  'Piano': 'Piano',
+  'Soprano': 'Soprano',
+  'Bass': 'Bass',
+  'Conductor': 'Conductor'
+};
+
+const fileSuffix = instrumentFileMap[selectedInstrument] || selectedInstrument;
+
+const combinedFile = `${selectedFolder}/${selectedSong}.mp3`;
+const partFile     = `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
+// ================================================================
+
+      instrumentSelection.style.display = 'none';
+      songSelection.style.display = 'none';
+      playerSection.style.display = 'block';
+      playerTitle.textContent = `${selectedInstrument.replace(/_/g, ' ')} - ${selectedSong}`;
+
+      // Build measure list
+      measureListContainer.innerHTML = '';
+      const ul = document.createElement('ul');
+      const markers = songsWithMarkers[selectedSong] || [];
+      markers.forEach(m => {
+        const li = document.createElement('li');
+        li.textContent = m.name;
+        li.dataset.time = m.time;
+        li.addEventListener('click', () => syncSetTime(m.time));
+        ul.appendChild(li);
+      });
+      measureListContainer.appendChild(ul);
+
+      loadingOverlay.style.display = 'flex';
+      loadingOverlay.textContent = 'Loading audio...';
+      playPauseBtn.disabled = true;
+      playPauseBtn.textContent = 'Play';
+      playPauseBtn.classList.remove('playing');
+      currentTimeDisplay.textContent = '0:00';
+      totalTimeDisplay.textContent = '0:00';
+
+      try {
+        if (DIAGNOSTIC_MODE) {
+          console.log('Attempting to load:');
+          console.log('  Part     →', partFile);
+          console.log('  Combined →', combinedFile);
+        }
+
+        const [partResp, combResp] = await Promise.all([
+          fetch(partFile),
+          fetch(combinedFile)
+        ]);
+
+        if (!partResp.ok) {
+          if (DIAGNOSTIC_MODE) {
+            console.warn('❌ Part file not found:');
+            console.warn('   File:', partFile);
+            console.warn('   Status:', partResp.status);
+            console.warn('   Full URL:', window.location.origin + '/' + partFile);
+          }
+          loadingOverlay.textContent = 'Part not available';
+          return;
+        }
+
+        const partBlob = await partResp.blob();
+        const combBlob = combResp.ok ? await combResp.blob() : null;
+
+        if (DIAGNOSTIC_MODE && !combResp.ok) {
+          console.warn('⚠️ Combined track missing (will play part only):', combinedFile);
+        }
+
+        createPlayers();
+
+        partObjectUrl = URL.createObjectURL(partBlob);
+        wavesurferPart.load(partObjectUrl);
+
+        if (combBlob) {
+          combinedObjectUrl = URL.createObjectURL(combBlob);
+          wavesurferCombined.load(combinedObjectUrl);
+        }
+
+        const readyPromises = [
+          new Promise(resolve => wavesurferPart.once('ready', resolve))
+        ];
+        if (combBlob) {
+          readyPromises.push(new Promise(resolve => wavesurferCombined.once('ready', resolve)));
+        }
+        await Promise.all(readyPromises);
+
+        const partVol = parseFloat(document.getElementById('part-volume').value);
+        const combVol = parseFloat(document.getElementById('combined-volume').value);
+        wavesurferPart.setVolume(partVol);
+        if (wavesurferCombined) wavesurferCombined.setVolume(combVol);
+
+        const dur = wavesurferPart.getDuration();
+        totalTimeDisplay.textContent = formatTime(dur);
+        wavesurferPart.zoom(waveformContainer.clientWidth / dur);
+        zoomLevel = 1;
+
+        wavesurferPart.on('timeupdate', () => {
+          const t = wavesurferPart.getCurrentTime();
+          currentTimeDisplay.textContent = formatTime(t);
+          if (isPlaying && wavesurferCombined && wavesurferCombined.getVolume() > 0.001) {
+            if (Math.abs(wavesurferCombined.getCurrentTime() - t) > 0.08) {
+              wavesurferCombined.setTime(t);
+            }
+          }
+        });
+
+        wavesurferPart.on('interaction', () => {
+          syncSetTime(wavesurferPart.getCurrentTime());
+        });
+
+        loadingOverlay.style.display = 'none';
+        playPauseBtn.disabled = false;
+
+        if (DIAGNOSTIC_MODE) {
+          console.log('✅ Tracks ready. Duration:', dur.toFixed(2), 's');
+        }
+
+      } catch (e) {
+        console.error('❌ Error loading audio:', e);
+        loadingOverlay.textContent = 'Error loading audio';
+      }
+    }
+
+    // ========== EVENT LISTENERS ==========
+    playPauseBtn.addEventListener('click', () => {
+      isPlaying ? syncPause() : syncPlay(pauseTime);
     });
 
-    wavesurferPart.on('interaction', () => syncSetTime(wavesurferPart.getCurrentTime()));
+    speedSelect.addEventListener('change', () => {
+      const s = parseFloat(speedSelect.value);
+      if (wavesurferPart) wavesurferPart.setPlaybackRate(s);
+      if (wavesurferCombined) wavesurferCombined.setPlaybackRate(s);
+    });
 
-  } catch (e) {
-    loadingOverlay.textContent = 'Error loading audio';
-  }
-}
+    document.getElementById('part-volume').addEventListener('input', e => {
+      if (wavesurferPart) wavesurferPart.setVolume(e.target.value);
+    });
 
-// Controls
-playPauseBtn.addEventListener('click', () => isPlaying ? syncPause() : syncPlay(pauseTime));
-speedSelect.addEventListener('change', () => {
-  const s = parseFloat(speedSelect.value);
-  wavesurferPart.setPlaybackRate(s);
-  wavesurferCombined.setPlaybackRate(s);
-});
+    document.getElementById('combined-volume').addEventListener('input', e => {
+      if (wavesurferCombined) wavesurferCombined.setVolume(e.target.value);
+    });
 
-document.getElementById('part-volume').addEventListener('input', e => wavesurferPart.setVolume(e.target.value));
-document.getElementById('combined-volume').addEventListener('input', e => wavesurferCombined.setVolume(e.target.value));
+    zoomInBtn.addEventListener('click', () => {
+      if (!wavesurferPart) return;
+      zoomLevel *= 1.5;
+      const base = waveformContainer.clientWidth / wavesurferPart.getDuration();
+      wavesurferPart.zoom(base * zoomLevel);
+    });
 
-zoomInBtn.addEventListener('click', () => {
-  zoomLevel *= 1.5;
-  wavesurferPart.zoom(waveformContainer.clientWidth / wavesurferPart.getDuration() * zoomLevel);
-  wavesurferCombined.zoom(waveformContainer.clientWidth / wavesurferCombined.getDuration() * zoomLevel);
-});
-zoomOutBtn.addEventListener('click', () => {
-  zoomLevel = Math.max(1, zoomLevel / 1.5);
-  wavesurferPart.zoom(waveformContainer.clientWidth / wavesurferPart.getDuration() * zoomLevel);
-  wavesurferCombined.zoom(waveformContainer.clientWidth / wavesurferCombined.getDuration() * zoomLevel);
-});
+    zoomOutBtn.addEventListener('click', () => {
+      if (!wavesurferPart) return;
+      zoomLevel = Math.max(1, zoomLevel / 1.5);
+      const base = waveformContainer.clientWidth / wavesurferPart.getDuration();
+      wavesurferPart.zoom(base * zoomLevel);
+    });
 
-songBackBtn.addEventListener('click', () => {
-  wavesurferPart.pause();
-  wavesurferCombined.pause();
-  isPlaying = false;
-  showSongSelection();
-});
+    songBackBtn.addEventListener('click', () => {
+      destroyPlayers();
+      showSongSelection();
+    });
 
-// Menu toggle
-document.querySelector('.menu-toggle').addEventListener('click', () => {
-  document.querySelector('.menu-toggle').classList.toggle('open');
-  document.querySelector('.menu-items').classList.toggle('show');
-});
+    document.querySelector('.menu-toggle').addEventListener('click', () => {
+      document.querySelector('.menu-toggle').classList.toggle('open');
+      document.querySelector('.menu-items').classList.toggle('show');
+    });
 
-// Load from URL or show instruments
-const params = new URLSearchParams(location.search);
-const urlInst = params.get('instrument');
-if (urlInst) {
-  selectedInstrument = decodeURIComponent(urlInst);
-  showSongSelection();
-} else {
-  showInstrumentSelection();
-}
+    // ========== INIT ==========
+    const params = new URLSearchParams(location.search);
+    const urlInst = params.get('instrument');
+    if (urlInst) {
+      selectedInstrument = decodeURIComponent(urlInst);
+      showSongSelection();
+    } else {
+      showInstrumentSelection();
+    }
   </script>
 </body>
 </html>
