@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,21 +20,20 @@
   <link href="/tailwind.css" rel="stylesheet">
 
   <link
-    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
     rel="stylesheet"
   >
 
   <style>
-    @font-face {
-      font-family: 'Zapfino';
-      src: url('../fonts/Zapfino.ttf') format('truetype');
-    }
-
     :root {
-      --ice-blue: #2563eb;
-      --ice-blue-dark: #1e40af;
-      --ice-blue-light: #dbeafe;
-      --text-color: #172554;
+      --navy: #2D4677;
+      --navy-dark: #20365f;
+      --navy-light: #526b98;
+
+      --tan-light: #c5b7ac;
+      --tan-dark: #c2a996;
+
+      --text-color: #26344c;
       --logo-size: 150px;
     }
 
@@ -42,17 +42,12 @@
     }
 
     body {
-      background: linear-gradient(
-        180deg,
-        #dbeafe 0%,
-        #eff6ff 50%,
-        #f0f9ff 100%
-      );
-
-      background-image: url('background.jpeg');
+      background-color: #e8e2dc;
+      background-image: url('background.png');
       background-attachment: fixed;
       background-size: cover;
-      background-position: center;
+      background-position: center bottom;
+      background-repeat: no-repeat;
 
       font-family: 'Roboto', sans-serif;
 
@@ -67,50 +62,37 @@
       overflow-y: auto;
     }
 
-    .container {
-      width: 80%;
-      max-width: 800px;
+.container {
+    width: 80%;
+    max-width: 800px;
+    background: linear-gradient(135deg, #264b66c2, #363943e8);
+    border: 1px solid rgba(198, 154, 69, 0.55);
+    border-radius: 11px;
+    padding: 0 26px 100px;
+    margin: 20px 0 30px;
+    overflow: hidden;
+}
 
-      background-color: rgba(255, 255, 255, 0.78);
-      border-radius: 8px;
+    /* Header image */
+    .page-header {
+      display: block;
+      width: 100%;
+      max-width: 620px;
+      height: auto;
+      object-fit: contain;
 
-      padding: 26px;
-      padding-top: 0;
-      padding-bottom: 100px;
-
-      margin-top: 20px;
-      margin-bottom: 30px;
-
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-
-      position: relative;
-      overflow: hidden;
-
-      box-shadow: 0 8px 32px rgba(30, 64, 175, 0.12);
+      margin: 20px auto 8px;
     }
 
-    h1 {
-      color: rgba(2, 24, 168, 0.85);
-      font-family: 'Zapfino', cursive;
-      font-size: clamp(1.5rem, 3vw, 1.5rem);
-      text-align: center;
-
-      margin-top: 20px;
-      margin-bottom: 0;
-
-      white-space: normal;
-    }
-
+    /* Instrument family sections */
     .family-section {
-      background: rgba(255, 255, 255, 0.65);
+      background: linear-gradient(135deg, #cec5bf, #c8b2a2);
       border-radius: 8px;
 
       margin-top: 24px;
       padding: 16px;
 
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
 
       position: relative;
     }
@@ -122,7 +104,7 @@
       margin-top: 2px;
       margin-bottom: 12px;
 
-      color: var(--text-color);
+      color: var(--navy-dark);
     }
 
     /* Instrument rows */
@@ -143,14 +125,14 @@
       margin-bottom: 0;
     }
 
-    /* Buttons */
+    /* Instrument buttons */
     .btn {
       transition: all 0.2s ease;
 
-      background-color: var(--ice-blue);
-      color: rgb(255, 255, 255);
+      background-color: var(--navy);
+      color: #fff;
 
-      border: 1px solid var(--ice-blue-dark);
+      border: 1px solid var(--navy-dark);
       border-radius: 6px;
 
       padding: 12px 20px;
@@ -169,11 +151,13 @@
 
       cursor: pointer;
       font-family: 'Roboto', sans-serif;
+      font-weight: 500;
     }
 
     .btn:hover {
-      background-color: var(--ice-blue-dark);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      background-color: var(--navy-dark);
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.2);
+      transform: translateY(-1px);
     }
 
     .btn:active {
@@ -181,7 +165,7 @@
     }
 
     .btn:focus-visible {
-      outline: 3px solid #93c5fd;
+      outline: 3px solid #c2a996;
       outline-offset: 3px;
     }
 
@@ -256,8 +240,8 @@
 
       background: linear-gradient(
         135deg,
-        rgba(0, 0, 0, 0.8),
-        rgba(30, 30, 30, 0.8)
+        rgba(32, 54, 95, 0.96),
+        rgba(20, 29, 47, 0.96)
       );
 
       border-radius: 5px;
@@ -355,11 +339,10 @@
         margin-top: 15px;
       }
 
-      h1 {
-        font-size: 1.3rem;
+      .page-header {
+        max-width: 95%;
         margin-top: 24px;
-        padding-left: 24px;
-        padding-right: 24px;
+        margin-bottom: 8px;
       }
 
       .family-section {
@@ -444,9 +427,11 @@
   <!-- Main Content -->
   <div class="container mx-auto flex flex-col justify-center min-h-screen">
 
-    <h1 class="text-4xl font-bold text-center mb-8 text-gray-800">
-      Winter Concert 2026
-    </h1>
+    <img
+      src="header.png"
+      class="page-header"
+      alt="Winter Concert 2026"
+    >
 
     <div
       id="instrument-selection"
@@ -542,7 +527,8 @@
           'Aux_Percussion'
         ],
         [
-          'Drum_Kit','Timpani'
+          'Drum_Kit',
+          'Timpani'
         ],
         [
           'Marimba',
@@ -552,7 +538,8 @@
 
       Other: [
         [
-          'Harp', 'Accordion'
+          'Harp',
+          'Accordion'
         ],
         [
           'Piano'
@@ -643,6 +630,7 @@
 
       window.location.href = pdfURL;
     }
+
 
     // Force-refresh Winter Concert when selected from the menu.
     document
