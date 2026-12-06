@@ -6,7 +6,7 @@
   <title>Home for the Holidays Practice Tracks</title>
   <link rel="icon" href="https://cdn.glitch.global/bed65df6-4eb8-4247-853c-e198a6399561/icons%2FBGicon.png">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/wavesurfer.js/7.7.6/wavesurfer.min.js"></script>
   <style>
     @font-face {
@@ -17,7 +17,7 @@
 
     body {
       background: linear-gradient(to bottom, #e6e6fa, #f0f8ff);
-      background-image: url('background.jpeg');
+      background-image: url('background.png');
       background-attachment: fixed;
       background-size: cover;
       background-position: center;
@@ -452,14 +452,275 @@
       pointer-events: none;
     }
 
-    #instrument-back-btn, #song-back-btn {
-      background: #5e768e;
-      color: #fff;
+
+
+    /* ==================== HOME FOR THE HOLIDAYS BRANDING ==================== */
+    :root {
+      --winter-navy: #103449;
+      --winter-deep: #082638;
+      --winter-blue: #31566b;
+      --winter-blue-light: #7893a2;
+      --winter-ivory: #fff2d8;
+      --winter-paper: #f5f0e5;
+      --winter-gold: #c69a45;
+      --winter-gold-light: #e2c27d;
     }
 
-    #instrument-back-btn:hover, #song-back-btn:hover {
-      background: #4a6075;
+    body {
+      background-color: var(--winter-navy);
+      background-image:
+        linear-gradient(180deg, rgba(7, 35, 52, 0.76), rgba(13, 48, 67, 0.58)),
+        url('background.png');
+      color: var(--winter-ivory);
+      font-family: 'Roboto', sans-serif;
     }
+
+    .container {
+      background: rgba(8, 37, 55, 0.78);
+      border: 1px solid rgba(226, 194, 125, 0.38);
+      border-radius: 14px;
+      box-shadow: 0 18px 55px rgba(0, 13, 24, 0.32);
+      backdrop-filter: blur(9px);
+      -webkit-backdrop-filter: blur(9px);
+    }
+
+    .page-title {
+      padding: 24px 0 34px !important;
+      margin: 0 0 22px !important;
+      color: var(--winter-ivory);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.15rem, 5.1vw, 4.2rem) !important;
+      font-weight: 700;
+      line-height: 0.91;
+      letter-spacing: 0.035em;
+      text-transform: uppercase;
+      white-space: normal;
+      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .page-title-main,
+    .page-title-sub {
+      display: block;
+    }
+
+    .page-title-art {
+      display: block;
+      width: min(100%, 590px);
+      max-height: 190px;
+      height: auto;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+
+    .page-title-sub {
+      margin-top: 13px;
+      color: var(--winter-gold-light);
+      font-family: 'Zapfino', cursive;
+      font-size: clamp(1.05rem, 2.6vw, 1.65rem);
+      font-style: normal;
+      font-weight: 400;
+      letter-spacing: 0;
+      line-height: 1.55;
+      text-transform: none;
+    }
+
+    #player-title {
+      color: var(--winter-ivory);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.7rem, 3.5vw, 2.6rem) !important;
+      line-height: 1.05;
+      white-space: normal;
+      padding: 18px 8px !important;
+    }
+
+    .instrument-title {
+      color: var(--winter-navy);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.035em;
+      text-shadow: none;
+    }
+
+    .family-section {
+      /* FAMILY PANEL COLOR: edit these two colors to adjust the tan gradient. */
+      background: linear-gradient(
+        135deg,
+        #c5b7ac,
+        #c2a996
+      );
+      border: 1px solid rgba(198, 154, 69, 0.55);
+      border-radius: 11px;
+      box-shadow: 0 5px 18px rgba(0, 15, 25, 0.18);
+    }
+
+    .family-title,
+    .song-header {
+      color: var(--winter-navy);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: 0.025em;
+    }
+
+    .btn {
+      background: var(--winter-navy);
+      color: var(--winter-ivory);
+      border: 1px solid var(--winter-gold);
+      border-radius: 7px;
+      font-weight: 500;
+      box-shadow: 0 2px 5px rgba(7, 35, 52, 0.13);
+    }
+
+    .btn:hover:not(.disabled) {
+      background: var(--winter-blue);
+      border-color: var(--winter-gold-light);
+      box-shadow: 0 4px 12px rgba(7, 35, 52, 0.2);
+    }
+
+    .btn.disabled {
+      background: #89969a;
+      border-color: #77868b;
+      color: #eef0ed;
+    }
+
+    .player-container {
+      /* Match the instrument and song-selection panels. */
+      background: linear-gradient(
+        135deg,
+        #c5b7ac,
+        #c2a996
+      );
+      border: 1px solid rgba(198, 154, 69, 0.55);
+      border-radius: 13px;
+      box-shadow: 0 12px 32px rgba(0, 12, 22, 0.32);
+    }
+
+    .player-container .time-display,
+    .player-container .controls label,
+    .player-container .song-list h2 {
+      color: var(--winter-navy) !important;
+    }
+
+    #waveform {
+      background: #0c2b3d;
+      border: 2px solid var(--winter-blue-light);
+    }
+
+    .zoom-btn,
+    #play-pause {
+      background: var(--winter-blue);
+      color: var(--winter-ivory);
+      border: 1px solid rgba(226, 194, 125, 0.5);
+    }
+
+    .zoom-btn:hover,
+    #play-pause:hover {
+      background: #416b80;
+    }
+
+    /* Standard, consistent back navigation on both selection screens. */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: auto;
+      min-width: 0;
+      padding: 9px 15px;
+      margin: 4px 0 14px;
+      background: #e5e7eb;
+      color: #374151;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      box-shadow: 0 1px 3px rgba(0, 15, 25, 0.12);
+      font-size: 0.95rem;
+      font-weight: 600;
+      flex: 0 0 auto;
+    }
+
+    .back-btn:hover {
+      background: #d1d5db;
+      color: #111827;
+      border-color: #9ca3af;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+    }
+
+    #play-pause.playing,
+    #play-pause.playing:hover {
+      background: #9b5149;
+    }
+
+    select {
+      background: #102f42;
+      border: 1px solid var(--winter-blue-light);
+      color: var(--winter-ivory);
+    }
+
+    .time-display,
+    .song-list h2 {
+      color: #d7e0e2;
+    }
+
+    .song-list li {
+      background: #173e52;
+      color: var(--winter-ivory);
+      border: 1px solid rgba(226, 194, 125, 0.2);
+    }
+
+    .song-list li:hover {
+      background: #31566b;
+    }
+
+    .loading-overlay {
+      background: rgba(8, 35, 51, 0.94);
+      color: var(--winter-ivory);
+    }
+
+    .menu-items {
+      background: linear-gradient(160deg, rgba(8, 38, 56, 0.98), rgba(20, 57, 75, 0.98));
+      border: 1px solid rgba(226, 194, 125, 0.48);
+      border-radius: 0 0 10px 0;
+    }
+
+    .menu-title {
+      color: var(--winter-ivory);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .menu-items a,
+    .menu-footer {
+      color: var(--winter-ivory);
+    }
+
+    .menu-items a:hover {
+      background: rgba(226, 194, 125, 0.14);
+    }
+
+    .menu-toggle span {
+      background: var(--winter-ivory);
+    }
+
+    @media (max-width: 600px) {
+      .page-title {
+        font-size: clamp(1.85rem, 7vw, 2.8rem) !important;
+        letter-spacing: 0.015em;
+        padding-top: 30px !important;
+      }
+
+      .page-title-sub {
+        margin-top: 10px;
+        font-size: 0.58em;
+      }
+
+      .family-section {
+        padding: 12px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -472,22 +733,25 @@
     <div class="menu-items" id="menu-items">
       <div class="menu-title">BIPH Music</div>
       <a href="https://biphband.github.io/">Home</a>
-      <a href="https://biphband.github.io/thenutcracker/">Nutcracker - Sheet Music</a>
-      <a href="https://biphband.github.io/practicetracks/">Home for the Holidays Practice Tracks</a>
-      <a href="https://biphband.github.io/thenutcracker/overview/">Show Overview</a>
+      <a href="https://biphband.github.io/winterconcert/">Winter Concert</a>
+      <a href="https://biphband.github.io/practicetracks/">Practice Tracks</a>
       <a href="https://biphband.github.io/tuner/">Tuner</a>
-      <a href="https://biphband.github.io/winterconcert/">Winter Concert 2026</a>
       <a href="mailto:garrison.tubbs-biph@basischina.com">Contact</a>
       <div class="menu-footer"><img src="../../qr.png" alt="QR Code" class="qr-image">© Garrison Tubbs 2026</div>
     </div>
   </div>
 
   <div class="container">
-    <h1 class="font-bold text-center mb-8">Home for the Holidays Practice Tracks</h1>
+    <h1 class="page-title font-bold text-center mb-8">
+      <span class="page-title-main">
+        <img src="header.png" alt="Home for the Holidays" class="page-title-art">
+      </span>
+      <span class="page-title-sub">Practice Tracks</span>
+    </h1>
     <div id="instrument-selection" class="space-y-6 mb-8"></div>
     <div id="song-selection" class="space-y-6 mb-8" style="display: none;"></div>
     <div id="player-section" class="player-container" style="display: none;">
-      <button id="song-back-btn" class="btn back-btn">Song Selection</button>
+      <button id="song-back-btn" class="btn back-btn">← Back</button>
       <h1 id="player-title"></h1>
       <div class="player">
         <div class="waveform-wrapper">
@@ -648,6 +912,20 @@
     let combinedObjectUrl = null;
     let hiddenContainer = null;
 
+    // Shared Web Audio output chain. Both tracks feed the same master limiter,
+    // so their combined mix is limited rather than limiting each track separately.
+    let audioContext = null;
+    let partGainNode = null;
+    let combinedGainNode = null;
+    let masterGainNode = null;
+    let limiterNode = null;
+    let clipCeilingNode = null;
+    let partSourceNode = null;
+    let combinedSourceNode = null;
+
+    const MAKEUP_GAIN = 2.8; // approximately +8.9 dB before limiting
+    const LIMITER_CEILING_DB = -0.1;
+
     const loadingOverlay = document.createElement('div');
     loadingOverlay.className = 'loading-overlay';
     loadingOverlay.textContent = 'Loading audio...';
@@ -659,8 +937,78 @@
       return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
     }
 
+    // ========== MASTER GAIN + OUTPUT LIMITER ==========
+    function connectAudioLimiter() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        console.warn('Web Audio API unavailable; using standard player volume.');
+        return false;
+      }
+
+      if (!audioContext) audioContext = new AudioContextClass();
+
+      const partMedia = wavesurferPart.getMediaElement();
+      const combinedMedia = wavesurferCombined ? wavesurferCombined.getMediaElement() : null;
+
+      // A media element can only be connected to one MediaElementAudioSourceNode.
+      partSourceNode = audioContext.createMediaElementSource(partMedia);
+      partGainNode = audioContext.createGain();
+      partGainNode.gain.value = parseFloat(document.getElementById('part-volume').value);
+      partSourceNode.connect(partGainNode);
+
+      if (combinedMedia) {
+        combinedSourceNode = audioContext.createMediaElementSource(combinedMedia);
+        combinedGainNode = audioContext.createGain();
+        combinedGainNode.gain.value = parseFloat(document.getElementById('combined-volume').value);
+        combinedSourceNode.connect(combinedGainNode);
+      }
+
+      masterGainNode = audioContext.createGain();
+      masterGainNode.gain.value = MAKEUP_GAIN;
+
+      limiterNode = audioContext.createDynamicsCompressor();
+      limiterNode.threshold.value = LIMITER_CEILING_DB;
+      limiterNode.knee.value = 0;
+      limiterNode.ratio.value = 20;
+      limiterNode.attack.value = 0.003;
+      limiterNode.release.value = 0.12;
+
+      // Final hard ceiling after compression. This prevents the summed digital
+      // output from exceeding -0.1 dBFS, even when both tracks play together.
+      clipCeilingNode = audioContext.createWaveShaper();
+      const ceiling = Math.pow(10, LIMITER_CEILING_DB / 20);
+      const curve = new Float32Array(65536);
+      for (let i = 0; i < curve.length; i++) {
+        const x = (i * 2 / (curve.length - 1)) - 1;
+        curve[i] = Math.max(-ceiling, Math.min(ceiling, x));
+      }
+      clipCeilingNode.curve = curve;
+      clipCeilingNode.oversample = '4x';
+
+      partGainNode.connect(masterGainNode);
+      if (combinedGainNode) combinedGainNode.connect(masterGainNode);
+      masterGainNode.connect(limiterNode);
+      limiterNode.connect(clipCeilingNode);
+      clipCeilingNode.connect(audioContext.destination);
+
+      // Volume is now controlled by the individual GainNodes, not the media elements.
+      wavesurferPart.setVolume(1);
+      if (wavesurferCombined) wavesurferCombined.setVolume(1);
+      return true;
+    }
+
     // ========== CLEANUP ==========
     function destroyPlayers() {
+      try { partSourceNode?.disconnect(); } catch (e) {}
+      try { combinedSourceNode?.disconnect(); } catch (e) {}
+      try { partGainNode?.disconnect(); } catch (e) {}
+      try { combinedGainNode?.disconnect(); } catch (e) {}
+      try { masterGainNode?.disconnect(); } catch (e) {}
+      try { limiterNode?.disconnect(); } catch (e) {}
+      try { clipCeilingNode?.disconnect(); } catch (e) {}
+      partSourceNode = combinedSourceNode = null;
+      partGainNode = combinedGainNode = masterGainNode = limiterNode = clipCeilingNode = null;
+
       if (wavesurferPart) {
         try { wavesurferPart.destroy(); } catch (e) {}
         wavesurferPart = null;
@@ -715,6 +1063,7 @@
     // ========== SYNC CONTROLS ==========
     function syncPlay(offset = 0) {
       if (isPlaying || !wavesurferPart) return;
+      if (audioContext && audioContext.state === 'suspended') audioContext.resume();
       isPlaying = true;
       playPauseBtn.textContent = 'Pause';
       playPauseBtn.classList.add('playing');
@@ -811,7 +1160,7 @@
       const backBtn = document.createElement('button');
       backBtn.id = 'instrument-back-btn';
       backBtn.className = 'btn back-btn';
-      backBtn.textContent = 'Instrument Selection';
+      backBtn.textContent = '← Back';
       backBtn.addEventListener('click', showInstrumentSelection);
       familyDiv.appendChild(backBtn);
 
@@ -979,10 +1328,7 @@ const partFile     = `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
         }
         await Promise.all(readyPromises);
 
-        const partVol = parseFloat(document.getElementById('part-volume').value);
-        const combVol = parseFloat(document.getElementById('combined-volume').value);
-        wavesurferPart.setVolume(partVol);
-        if (wavesurferCombined) wavesurferCombined.setVolume(combVol);
+        connectAudioLimiter();
 
         const dur = wavesurferPart.getDuration();
         totalTimeDisplay.textContent = formatTime(dur);
@@ -1028,11 +1374,11 @@ const partFile     = `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
     });
 
     document.getElementById('part-volume').addEventListener('input', e => {
-      if (wavesurferPart) wavesurferPart.setVolume(e.target.value);
+      if (partGainNode) partGainNode.gain.setTargetAtTime(parseFloat(e.target.value), audioContext.currentTime, 0.015);
     });
 
     document.getElementById('combined-volume').addEventListener('input', e => {
-      if (wavesurferCombined) wavesurferCombined.setVolume(e.target.value);
+      if (combinedGainNode) combinedGainNode.gain.setTargetAtTime(parseFloat(e.target.value), audioContext.currentTime, 0.015);
     });
 
     zoomInBtn.addEventListener('click', () => {
