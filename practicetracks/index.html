@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Home for the Holidays Practice Tracks</title>
+  <title>Practice Tracks</title>
+  <link rel="icon" href="../icons/BGicon.png">
   <link rel="icon" href="https://cdn.glitch.global/bed65df6-4eb8-4247-853c-e198a6399561/icons%2FBGicon.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -18,9 +19,10 @@
     body {
       background: linear-gradient(to bottom, #e6e6fa, #f0f8ff);
       background-image: url('background.png');
-      background-attachment: fixed;
-      background-size: cover;
-      background-position: center;
+    background-attachment: fixed;
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
       font-family: 'Roboto', sans-serif;
       min-height: 100vh;
       display: flex;
@@ -639,12 +641,13 @@
       flex: 0 0 auto;
     }
 
-    .back-btn:hover {
-      background: #d1d5db;
-      color: #111827;
-      border-color: #9ca3af;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
-    }
+.btn.back-btn:hover:not(.disabled) {
+  background: #d4d4d4;
+  color: #374151;
+  border-color: #94a3b8;
+  box-shadow: none;
+  transform: none;
+}
 
     #play-pause.playing,
     #play-pause.playing:hover {
@@ -938,64 +941,114 @@
     }
 
     // ========== MASTER GAIN + OUTPUT LIMITER ==========
-    function connectAudioLimiter() {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) {
-        console.warn('Web Audio API unavailable; using standard player volume.');
-        return false;
-      }
+    
+function connectAudioLimiter() {
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
 
-      if (!audioContext) audioContext = new AudioContextClass();
+  if (!AudioContextClass) {
+    console.warn(
+      'Web Audio API unavailable; using standard player volume.'
+    );
+    return false;
+  }
 
-      const partMedia = wavesurferPart.getMediaElement();
-      const combinedMedia = wavesurferCombined ? wavesurferCombined.getMediaElement() : null;
+  if (!audioContext) {
+    audioContext = new AudioContextClass();
+  }
 
-      // A media element can only be connected to one MediaElementAudioSourceNode.
-      partSourceNode = audioContext.createMediaElementSource(partMedia);
-      partGainNode = audioContext.createGain();
-      partGainNode.gain.value = parseFloat(document.getElementById('part-volume').value);
-      partSourceNode.connect(partGainNode);
+  const partMedia = wavesurferPart?.getMediaElement();
+  const combinedMedia = wavesurferCombined
+    ? wavesurferCombined.getMediaElement()
+    : null;
 
-      if (combinedMedia) {
-        combinedSourceNode = audioContext.createMediaElementSource(combinedMedia);
-        combinedGainNode = audioContext.createGain();
-        combinedGainNode.gain.value = parseFloat(document.getElementById('combined-volume').value);
-        combinedSourceNode.connect(combinedGainNode);
-      }
+  // Verify that WaveSurfer supplied actual HTML audio elements.
+  if (!(partMedia instanceof HTMLMediaElement)) {
+    throw new Error(
+      'WaveSurfer did not provide a valid audio element for the part track.'
+    );
+  }
 
-      masterGainNode = audioContext.createGain();
-      masterGainNode.gain.value = MAKEUP_GAIN;
+  if (
+    combinedMedia &&
+    !(combinedMedia instanceof HTMLMediaElement)
+  ) {
+    throw new Error(
+      'WaveSurfer did not provide a valid audio element for the combined track.'
+    );
+  }
 
-      limiterNode = audioContext.createDynamicsCompressor();
-      limiterNode.threshold.value = LIMITER_CEILING_DB;
-      limiterNode.knee.value = 0;
-      limiterNode.ratio.value = 20;
-      limiterNode.attack.value = 0.003;
-      limiterNode.release.value = 0.12;
+  // Connect the student's part.
+  partSourceNode =
+    audioContext.createMediaElementSource(partMedia);
 
-      // Final hard ceiling after compression. This prevents the summed digital
-      // output from exceeding -0.1 dBFS, even when both tracks play together.
-      clipCeilingNode = audioContext.createWaveShaper();
-      const ceiling = Math.pow(10, LIMITER_CEILING_DB / 20);
-      const curve = new Float32Array(65536);
-      for (let i = 0; i < curve.length; i++) {
-        const x = (i * 2 / (curve.length - 1)) - 1;
-        curve[i] = Math.max(-ceiling, Math.min(ceiling, x));
-      }
-      clipCeilingNode.curve = curve;
-      clipCeilingNode.oversample = '4x';
+  partGainNode = audioContext.createGain();
+  partGainNode.gain.value = parseFloat(
+    document.getElementById('part-volume').value
+  );
 
-      partGainNode.connect(masterGainNode);
-      if (combinedGainNode) combinedGainNode.connect(masterGainNode);
-      masterGainNode.connect(limiterNode);
-      limiterNode.connect(clipCeilingNode);
-      clipCeilingNode.connect(audioContext.destination);
+  partSourceNode.connect(partGainNode);
 
-      // Volume is now controlled by the individual GainNodes, not the media elements.
-      wavesurferPart.setVolume(1);
-      if (wavesurferCombined) wavesurferCombined.setVolume(1);
-      return true;
-    }
+  // Connect the combined track, if available.
+  if (combinedMedia) {
+    combinedSourceNode =
+      audioContext.createMediaElementSource(combinedMedia);
+
+    combinedGainNode = audioContext.createGain();
+    combinedGainNode.gain.value = parseFloat(
+      document.getElementById('combined-volume').value
+    );
+
+    combinedSourceNode.connect(combinedGainNode);
+  }
+
+  // Shared master gain.
+  masterGainNode = audioContext.createGain();
+  masterGainNode.gain.value = MAKEUP_GAIN;
+
+  // Compressor limiter.
+  limiterNode = audioContext.createDynamicsCompressor();
+  limiterNode.threshold.value = LIMITER_CEILING_DB;
+  limiterNode.knee.value = 0;
+  limiterNode.ratio.value = 20;
+  limiterNode.attack.value = 0.003;
+  limiterNode.release.value = 0.12;
+
+  // Final hard ceiling.
+  clipCeilingNode = audioContext.createWaveShaper();
+
+  const ceiling = Math.pow(10, LIMITER_CEILING_DB / 20);
+  const curve = new Float32Array(65536);
+
+  for (let i = 0; i < curve.length; i++) {
+    const x = (i * 2 / (curve.length - 1)) - 1;
+    curve[i] = Math.max(-ceiling, Math.min(ceiling, x));
+  }
+
+  clipCeilingNode.curve = curve;
+  clipCeilingNode.oversample = '4x';
+
+  // Connect everything to the shared output chain.
+  partGainNode.connect(masterGainNode);
+
+  if (combinedGainNode) {
+    combinedGainNode.connect(masterGainNode);
+  }
+
+  masterGainNode.connect(limiterNode);
+  limiterNode.connect(clipCeilingNode);
+  clipCeilingNode.connect(audioContext.destination);
+
+  // GainNodes now control volume.
+  wavesurferPart.setVolume(1);
+
+  if (wavesurferCombined) {
+    wavesurferCombined.setVolume(1);
+  }
+
+  return true;
+}
+
 
     // ========== CLEANUP ==========
     function destroyPlayers() {
@@ -1034,31 +1087,35 @@
     }
 
     // ========== CREATE PLAYERS ==========
-    function createPlayers() {
-      destroyPlayers();
+    
+function createPlayers() {
+  destroyPlayers();
 
-      wavesurferPart = WaveSurfer.create({
-        container: '#waveform',
-        waveColor: '#6b8299',
-        progressColor: '#5e768e',
-        cursorColor: '#d0d0d0',
-        barWidth: 2,
-        height: 100,
-        normalize: true,
-        backend: 'WebAudio'
-      });
+  // WaveSurfer 7 uses HTMLMediaElement by default.
+  // Do not specify the obsolete "backend" option.
+  wavesurferPart = WaveSurfer.create({
+    container: '#waveform',
+    waveColor: '#6b8299',
+    progressColor: '#5e768e',
+    cursorColor: '#d0d0d0',
+    barWidth: 2,
+    height: 100,
+    normalize: true
+  });
 
-      hiddenContainer = document.createElement('div');
-      hiddenContainer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;';
-      document.body.appendChild(hiddenContainer);
+  hiddenContainer = document.createElement('div');
+  hiddenContainer.style.cssText =
+    'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;';
 
-      wavesurferCombined = WaveSurfer.create({
-        container: hiddenContainer,
-        height: 0,
-        normalize: true,
-        backend: 'WebAudio'
-      });
-    }
+  document.body.appendChild(hiddenContainer);
+
+  wavesurferCombined = WaveSurfer.create({
+    container: hiddenContainer,
+    height: 0,
+    normalize: true
+  });
+}
+
 
     // ========== SYNC CONTROLS ==========
     function syncPlay(offset = 0) {
