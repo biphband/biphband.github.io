@@ -42,8 +42,8 @@
     }
 
     body {
-background: linear-gradient(to bottom, #e6e6fa, #f0f8ff);
-isolation: isolate;
+      background: linear-gradient(to bottom, #e6e6fa, #f0f8ff);
+      isolation: isolate;
       font-family: 'Roboto', sans-serif;
       min-height: 100vh;
       display: flex;
@@ -55,37 +55,37 @@ isolation: isolate;
       width: 100%;
     }
 
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: var(--background-height, 100vh);
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--background-height, 100vh);
 
-  background-image: url('background.png');
-  background-size: cover;
-  background-position: center top;
-  background-repeat: no-repeat;
+      background-image: url('background.png');
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
 
-  transform: translate3d(0, var(--background-shift, 0px), 0);
+      transform: translate3d(0, var(--background-shift, 0px), 0);
 
-  z-index: -1;
-  pointer-events: none;
-  will-change: transform;
-}
+      z-index: -1;
+      pointer-events: none;
+      will-change: transform;
+    }
 
-.container {
-    width: 80%;
-    max-width: 800px;
-    background: linear-gradient(135deg, #264b66c2, #363943e8);
-    border: 1px solid rgba(198, 154, 69, 0.55);
-    border-radius: 11px;
-    padding: 0 26px 100px;
-    margin: 20px 0 30px;
-    overflow: hidden;
-    position: relative;
-}
+    .container {
+      width: 80%;
+      max-width: 800px;
+      background: linear-gradient(135deg, #264b66c2, #363943e8);
+      border: 1px solid rgba(198, 154, 69, 0.55);
+      border-radius: 11px;
+      padding: 0 26px 100px;
+      margin: 20px 0 30px;
+      overflow: hidden;
+      position: relative;
+    }
 
     /* Header image */
     .page-header {
@@ -189,8 +189,6 @@ body::before {
       margin-right: 0;
     }
 
-
-
     .logo {
       width: var(--logo-size);
       height: var(--logo-size);
@@ -198,149 +196,6 @@ body::before {
       bottom: -30px;
       right: 25px;
       object-fit: contain;
-    }
-
-    /* Hamburger menu */
-    .hamburger-menu {
-      position: absolute;
-      top: 20px;
-      left: 13px;
-      z-index: 10002;
-    }
-
-    .menu-toggle {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-around;
-
-      width: 30px;
-      height: 25px;
-
-      background: transparent;
-      border: none;
-
-      cursor: pointer;
-      padding: 0;
-
-      z-index: 10003;
-    }
-
-    .menu-toggle span {
-      width: 30px;
-      height: 3px;
-
-      background: white;
-      border-radius: 10px;
-
-      transition: all 0.3s linear;
-    }
-
-    .menu-toggle.open span:nth-child(1) {
-      transform: rotate(45deg) translate(5px, 5px);
-    }
-
-    .menu-toggle.open span:nth-child(2) {
-      opacity: 0;
-    }
-
-    .menu-toggle.open span:nth-child(3) {
-      transform: rotate(-45deg) translate(7px, -7px);
-    }
-
-    .menu-items {
-      position: absolute;
-      top: 40px;
-      left: -250px;
-
-      background: linear-gradient(
-        135deg,
-        rgba(32, 54, 95, 0.96),
-        rgba(20, 29, 47, 0.96)
-      );
-
-      border-radius: 5px;
-
-      width: 250px;
-      height: 88vh;
-
-      padding-top: 20px;
-
-      transition:
-        left 0.3s ease-in-out,
-        opacity 0.3s ease-in-out;
-
-      opacity: 0;
-
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-
-      z-index: 10002;
-    }
-
-    .menu-items.show {
-      left: 0;
-      opacity: 1;
-    }
-
-    .menu-items a {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-
-      padding: 14px 22px;
-
-      color: white;
-      text-decoration: none;
-      font-size: 1rem;
-
-      opacity: 0;
-      transform: translateX(-20px);
-
-      transition:
-        opacity 0.3s ease-in-out,
-        transform 0.3s ease-in-out;
-
-      white-space: nowrap;
-    }
-
-    .menu-items.show a {
-      opacity: 1;
-      transform: translateX(0);
-    }
-
-    .menu-items a:hover {
-      background-color: rgba(255, 255, 255, 0.1);
-    }
-
-    .menu-items a:nth-child(1) { transition-delay: 0.1s; }
-    .menu-items a:nth-child(2) { transition-delay: 0.2s; }
-    .menu-items a:nth-child(3) { transition-delay: 0.3s; }
-    .menu-items a:nth-child(4) { transition-delay: 0.4s; }
-    .menu-items a:nth-child(5) { transition-delay: 0.5s; }
-
-    .menu-title {
-      text-align: center;
-      color: white;
-      font-size: 18px;
-      margin-bottom: 10px;
-    }
-
-    .menu-footer {
-      position: absolute;
-      bottom: 10px;
-
-      width: 100%;
-      text-align: center;
-
-      color: white;
-      font-size: 12px;
-    }
-
-    .qr-image {
-      display: block;
-      margin: 0 auto 5px;
-
-      width: 130px;
-      height: auto;
     }
 
     /* Mobile adjustments */
@@ -393,45 +248,8 @@ body::before {
 
 <body>
 
-  <!-- Navigation -->
-  <div class="hamburger-menu">
-    <button
-      class="menu-toggle"
-      aria-label="Toggle navigation menu"
-      aria-expanded="false"
-      aria-controls="menu-items"
-      type="button"
-    >
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-
-    <div class="menu-items" id="menu-items">
-      <div class="menu-title">BIPH Band</div>
-
-      <a href="https://biphband.github.io/">Home</a>
-      <a
-        href="https://biphband.github.io/winterconcert/"
-        id="winter-concert-link"
-      >
-        Winter Concert
-      </a>
-      <a href="https://biphband.github.io/tuner/">Tuner</a>
-      <a href="https://biphband.github.io/camera">Video Recorder</a>
-      <a href="mailto:garrison.tubbs-biph@basischina.com">Contact</a>
-
-      <div class="menu-footer">
-        <img
-          src="../qr.png"
-          alt="QR Code"
-          class="qr-image"
-        >
-        © Garrison Tubbs 2026
-      </div>
-    </div>
-    
-  </div>
+  <!-- Shared Navigation -->
+  <div id="shared-menu"></div>
 
   <!-- Main Content -->
   <div class="container mx-auto flex flex-col justify-center min-h-screen">
@@ -451,7 +269,8 @@ body::before {
 
   </div>
 
-  
+  <!-- Shared Menu Script -->
+  <script src="../menu.js"></script>
 
   <script>
     /*
@@ -639,58 +458,27 @@ body::before {
     }
 
 
-    // Force-refresh Winter Concert when selected from the menu.
-    document
-      .getElementById('winter-concert-link')
-      .addEventListener('click', event => {
-
-        event.preventDefault();
-
-        const destination =
-          'https://biphband.github.io/winterconcert/';
-
-        // Add a unique query parameter to bypass cached HTML.
-        const refreshURL =
-          `${destination}?refresh=${Date.now()}`;
-
-        window.location.replace(refreshURL);
-
-      });
-
-
-    // Hamburger menu
-    const menuToggle = document.querySelector('.menu-toggle');
-    const menuItems = document.querySelector('.menu-items');
-
-    function closeMenu() {
-      menuToggle.classList.remove('open');
-      menuItems.classList.remove('show');
-      menuToggle.setAttribute('aria-expanded', 'false');
-    }
-
-    menuToggle.addEventListener('click', () => {
-
-      const isOpen = menuItems.classList.toggle('show');
-
-      menuToggle.classList.toggle('open', isOpen);
-      menuToggle.setAttribute('aria-expanded', String(isOpen));
-    });
-
+    // Force-refresh Winter Concert when selected from the shared menu.
+    // This uses event delegation, so it works with menu links
+    // generated dynamically by menu.js.
     document.addEventListener('click', event => {
 
-      if (
-        !menuToggle.contains(event.target) &&
-        !menuItems.contains(event.target)
-      ) {
-        closeMenu();
-      }
-    });
+      const winterConcertLink = event.target.closest(
+        'a[href*="biphband.github.io/winterconcert"]'
+      );
 
-    document.addEventListener('keydown', event => {
+      if (!winterConcertLink) return;
 
-      if (event.key === 'Escape') {
-        closeMenu();
-      }
+      event.preventDefault();
+
+      const destination =
+        'https://biphband.github.io/winterconcert/';
+
+      const refreshURL =
+        `${destination}?refresh=${Date.now()}`;
+
+      window.location.replace(refreshURL);
+
     });
 
 
@@ -700,57 +488,59 @@ body::before {
 
     // ========== BACKGROUND PARALLAX ==========
 
-const parallaxImage = new Image();
-parallaxImage.src = 'background.png';
+    const parallaxImage = new Image();
+    parallaxImage.src = 'background.png';
 
-let renderedBackgroundHeight = window.innerHeight;
+    let renderedBackgroundHeight = window.innerHeight;
 
-function updateParallaxBackground() {
-  const viewportWidth = window.innerWidth;
-  const viewportHeight = window.innerHeight;
+    function updateParallaxBackground() {
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
 
-  // Calculate the scale needed to cover the entire viewport.
-  const scale = Math.max(
-    viewportWidth / parallaxImage.naturalWidth,
-    viewportHeight / parallaxImage.naturalHeight
-  );
+      // Calculate the scale needed to cover the entire viewport.
+      const scale = Math.max(
+        viewportWidth / parallaxImage.naturalWidth,
+        viewportHeight / parallaxImage.naturalHeight
+      );
 
-  // Calculate the image's actual rendered height.
-  renderedBackgroundHeight = parallaxImage.naturalHeight * scale;
+      // Calculate the image's actual rendered height.
+      renderedBackgroundHeight = parallaxImage.naturalHeight * scale;
 
-  document.body.style.setProperty(
-    '--background-height',
-    `${renderedBackgroundHeight}px`
-  );
+      document.body.style.setProperty(
+        '--background-height',
+        `${renderedBackgroundHeight}px`
+      );
 
-  // Calculate how far the page can scroll.
-  const maxScroll =
-    document.documentElement.scrollHeight - viewportHeight;
+      // Calculate how far the page can scroll.
+      const maxScroll =
+        document.documentElement.scrollHeight - viewportHeight;
 
-  const progress = maxScroll > 0
-    ? Math.min(1, Math.max(0, window.scrollY / maxScroll))
-    : 0;
+      const progress = maxScroll > 0
+        ? Math.min(1, Math.max(0, window.scrollY / maxScroll))
+        : 0;
 
-  // Move the background by exactly the amount needed
-  // to align its bottom with the viewport's bottom.
-  const maxBackgroundShift = renderedBackgroundHeight - viewportHeight;
+      // Move the background by exactly the amount needed
+      // to align its bottom with the viewport's bottom.
+      const maxBackgroundShift =
+        renderedBackgroundHeight - viewportHeight;
 
-  document.body.style.setProperty(
-    '--background-shift',
-    `${-maxBackgroundShift * progress}px`
-  );
-}
+      document.body.style.setProperty(
+        '--background-shift',
+        `${-maxBackgroundShift * progress}px`
+      );
+    }
 
-parallaxImage.onload = updateParallaxBackground;
+    parallaxImage.onload = updateParallaxBackground;
 
-window.addEventListener('scroll', updateParallaxBackground, {
-  passive: true
-});
+    window.addEventListener('scroll', updateParallaxBackground, {
+      passive: true
+    });
 
-window.addEventListener('resize', updateParallaxBackground);
-window.addEventListener('load', updateParallaxBackground);
+    window.addEventListener('resize', updateParallaxBackground);
+    window.addEventListener('load', updateParallaxBackground);
 
-updateParallaxBackground();
+    updateParallaxBackground();
+
   </script>
 
 </body>
