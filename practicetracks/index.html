@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,6 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/wavesurfer.js/7.7.6/wavesurfer.min.js"></script>
+
   <style>
     @font-face {
       font-family: 'Zapfino';
@@ -17,8 +19,8 @@
     }
 
     body {
-background: linear-gradient(to bottom, #e6e6fa, #f0f8ff);
-isolation: isolate;
+      background: linear-gradient(to bottom, #e6e6fa, #f0f8ff);
+      isolation: isolate;
       font-family: 'Roboto', sans-serif;
       min-height: 100vh;
       display: flex;
@@ -30,25 +32,22 @@ isolation: isolate;
       width: 100%;
     }
 
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: var(--background-height, 100vh);
-
-  background-image: url('background.png');
-  background-size: cover;
-  background-position: center top;
-  background-repeat: no-repeat;
-
-  transform: translate3d(0, var(--background-shift, 0px), 0);
-
-  z-index: -1;
-  pointer-events: none;
-  will-change: transform;
-}
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--background-height, 100vh);
+      background-image: url('background.png');
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      transform: translate3d(0, var(--background-shift, 0px), 0);
+      z-index: -1;
+      pointer-events: none;
+      will-change: transform;
+    }
 
     .container {
       width: 800px !important;
@@ -171,119 +170,6 @@ body::before {
     .instrument-group:has(:only-child) .btn {
       width: 100%;
       margin-right: 0;
-    }
-
-    .hamburger-menu {
-      position: absolute;
-      margin-left: 7px;
-      top: 20px;
-      left: 13px;
-      z-index: 1000;
-    }
-
-    .menu-toggle {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-around;
-      width: 30px;
-      height: 25px;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      padding: 0;
-      z-index: 1001;
-    }
-
-    .menu-toggle span {
-      width: 30px;
-      height: 3px;
-      background: white;
-      border-radius: 10px;
-      transition: all 0.3s linear;
-    }
-
-    .menu-toggle.open span:nth-child(1) {
-      transform: rotate(45deg) translate(5px, 5px);
-    }
-
-    .menu-toggle.open span:nth-child(2) {
-      opacity: 0;
-    }
-
-    .menu-toggle.open span:nth-child(3) {
-      transform: rotate(-45deg) translate(7px, -7px);
-    }
-
-    .menu-items {
-      position: absolute;
-      top: 25px;
-      left: -250px;
-      background: linear-gradient(135deg, rgba(136, 104, 74, 0.6), rgba(46, 6, 21, 0.8));
-      width: 250px;
-      height: 90vh;
-      padding-top: 20px;
-      transition: all 0.3s ease-in-out;
-      opacity: 0;
-    }
-
-    .menu-items.show {
-      left: 0;
-      opacity: 1;
-    }
-
-    .menu-items a {
-      display: block;
-      padding: 10px 20px;
-      color: white;
-      text-decoration: none;
-      transition: background-color 0.2s;
-      opacity: 0;
-      transform: translateX(-20px);
-      transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
-    }
-
-    .menu-items.show a {
-      opacity: 1;
-      transform: translateX(0);
-    }
-
-    .menu-items a:hover {
-      background-color: rgba(255, 255, 255, 0.1);
-    }
-
-    .menu-items a:nth-child(1) { transition-delay: 0.1s; }
-    .menu-items a:nth-child(2) { transition-delay: 0.2s; }
-    .menu-items a:nth-child(3) { transition-delay: 0.3s; }
-    .menu-items a:nth-child(4) { transition-delay: 0.4s; }
-    .menu-items a:nth-child(5) { transition-delay: 0.5s; }
-    .menu-items a:nth-child(6) { transition-delay: 0.6s; }
-    .menu-items a:nth-child(7) { transition-delay: 0.7s; }
-    .menu-items a:nth-child(8) { transition-delay: 0.8s; }
-    .menu-items a:nth-child(9) { transition-delay: 0.9s; }
-    .menu-items a:nth-child(10) { transition-delay: 1.0s; }
-    .menu-items a:nth-child(11) { transition-delay: 1.1s; }
-
-    .menu-title {
-      text-align: center;
-      color: white;
-      font-size: 18px;
-      margin-bottom: 10px;
-    }
-
-    .menu-footer {
-      position: absolute;
-      bottom: 10px;
-      width: 100%;
-      text-align: center;
-      color: white;
-      font-size: 12px;
-    }
-
-    .qr-image {
-      display: block;
-      margin: 0 auto 5px;
-      width: 130px;
-      height: auto;
     }
 
     .song-columns {
@@ -470,9 +356,8 @@ body::before {
       pointer-events: none;
     }
 
-
-
     /* ==================== HOME FOR THE HOLIDAYS BRANDING ==================== */
+
     :root {
       --winter-navy: #103449;
       --winter-deep: #082638;
@@ -561,12 +446,7 @@ body::before {
     }
 
     .family-section {
-      /* FAMILY PANEL COLOR: edit these two colors to adjust the tan gradient. */
-      background: linear-gradient(
-        135deg,
-        #c5b7ac,
-        #c2a996
-      );
+      background: linear-gradient(135deg, #c5b7ac, #c2a996);
       border: 1px solid rgba(198, 154, 69, 0.55);
       border-radius: 11px;
       box-shadow: 0 5px 18px rgba(0, 15, 25, 0.18);
@@ -603,12 +483,7 @@ body::before {
     }
 
     .player-container {
-      /* Match the instrument and song-selection panels. */
-      background: linear-gradient(
-        135deg,
-        #c5b7ac,
-        #c2a996
-      );
+      background: linear-gradient(135deg, #c5b7ac, #c2a996);
       border: 1px solid rgba(198, 154, 69, 0.55);
       border-radius: 13px;
       box-shadow: 0 12px 32px rgba(0, 12, 22, 0.32);
@@ -637,7 +512,6 @@ body::before {
       background: #416b80;
     }
 
-    /* Standard, consistent back navigation on both selection screens. */
     .back-btn {
       display: inline-flex;
       align-items: center;
@@ -657,13 +531,13 @@ body::before {
       flex: 0 0 auto;
     }
 
-.btn.back-btn:hover:not(.disabled) {
-  background: #d4d4d4;
-  color: #374151;
-  border-color: #94a3b8;
-  box-shadow: none;
-  transform: none;
-}
+    .btn.back-btn:hover:not(.disabled) {
+      background: #d4d4d4;
+      color: #374151;
+      border-color: #94a3b8;
+      box-shadow: none;
+      transform: none;
+    }
 
     #play-pause.playing,
     #play-pause.playing:hover {
@@ -696,33 +570,6 @@ body::before {
       color: var(--winter-ivory);
     }
 
-    .menu-items {
-      background: linear-gradient(160deg, rgba(8, 38, 56, 0.98), rgba(20, 57, 75, 0.98));
-      border: 1px solid rgba(226, 194, 125, 0.48);
-      border-radius: 0 0 10px 0;
-    }
-
-    .menu-title {
-      color: var(--winter-ivory);
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.55rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
-
-    .menu-items a,
-    .menu-footer {
-      color: var(--winter-ivory);
-    }
-
-    .menu-items a:hover {
-      background: rgba(226, 194, 125, 0.14);
-    }
-
-    .menu-toggle span {
-      background: var(--winter-ivory);
-    }
-
     @media (max-width: 600px) {
       .page-title {
         font-size: clamp(1.85rem, 7vw, 2.8rem) !important;
@@ -739,26 +586,13 @@ body::before {
         padding: 12px;
       }
     }
-
   </style>
 </head>
+
 <body>
-  <div class="hamburger-menu">
-    <button class="menu-toggle" onclick="toggleMenu()">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-    <div class="menu-items" id="menu-items">
-      <div class="menu-title">BIPH Music</div>
-      <a href="https://biphband.github.io/">Home</a>
-      <a href="https://biphband.github.io/winterconcert/">Winter Concert</a>
-      <a href="https://biphband.github.io/practicetracks/">Practice Tracks</a>
-      <a href="https://biphband.github.io/tuner/">Tuner</a>
-      <a href="mailto:garrison.tubbs-biph@basischina.com">Contact</a>
-      <div class="menu-footer"><img src="../../qr.png" alt="QR Code" class="qr-image">© Garrison Tubbs 2026</div>
-    </div>
-  </div>
+
+  <!-- Shared navigation menu -->
+  <div id="shared-menu"></div>
 
   <div class="container">
     <h1 class="page-title font-bold text-center mb-8">
@@ -767,11 +601,14 @@ body::before {
       </span>
       <span class="page-title-sub">Practice Tracks</span>
     </h1>
+
     <div id="instrument-selection" class="space-y-6 mb-8"></div>
     <div id="song-selection" class="space-y-6 mb-8" style="display: none;"></div>
+
     <div id="player-section" class="player-container" style="display: none;">
       <button id="song-back-btn" class="btn back-btn">← Back</button>
       <h1 id="player-title"></h1>
+
       <div class="player">
         <div class="waveform-wrapper">
           <div class="zoom-controls">
@@ -780,11 +617,15 @@ body::before {
           </div>
           <div id="waveform"></div>
         </div>
+
         <div class="time-display">
-          <span id="current-time">0:00</span> / <span id="total-time">0:00</span>
+          <span id="current-time">0:00</span> /
+          <span id="total-time">0:00</span>
         </div>
+
         <div class="controls">
           <button id="play-pause" disabled>Play</button>
+
           <select id="speed">
             <option value="0.5">0.5x</option>
             <option value="0.6">0.6x</option>
@@ -793,19 +634,26 @@ body::before {
             <option value="0.9">0.9x</option>
             <option value="1" selected>1x</option>
           </select>
+
           <label for="part-volume" style="color: #b0b0b0; margin-left: 10px;">Your Part</label>
           <input type="range" id="part-volume" min="0" max="1" step="0.01" value="1">
+
           <label for="combined-volume" style="color: #b0b0b0; margin-left: 10px;">Others</label>
           <input type="range" id="combined-volume" min="0" max="1" step="0.01" value="0.05">
         </div>
+
         <div class="song-list">
           <h2>Measures</h2>
           <div id="measure-list-container"></div>
         </div>
       </div>
     </div>
+
     <img src="../logo.png" class="logo">
   </div>
+
+  <!-- Load the shared menu before the page application -->
+  <script src="../menu.js"></script>
 
   <script>
     // ==================== DIAGNOSTIC MODE ====================
@@ -845,20 +693,25 @@ body::before {
     };
 
     const songList = [
-      'The Grinch', 'The Snowman', 'Home Alone', 'A Charlie Brown Christmas',
-      'A Christmas Carol', 'Elf', 'The Polar Express'
+      'The Grinch',
+      'The Snowman',
+      'Home Alone',
+      'A Charlie Brown Christmas',
+      'A Christmas Carol',
+      'Elf',
+      'The Polar Express'
     ];
 
     const songsWithMarkers = {
-  'The Grinch': [
-    { name: 'Who-ville m1',  time: 0 },
-    { name: 'Who-ville m17', time: 40 },
-    { name: 'Who-ville m23', time: 55 },
-    { name: 'Who-ville m39', time: 96 },
-    { name: 'Who-ville m48', time: 118 },
-    { name: 'Mr. Grinch m1', time: 141 }
-  ]
-};
+      'The Grinch': [
+        { name: 'Who-ville m1', time: 0 },
+        { name: 'Who-ville m17', time: 40 },
+        { name: 'Who-ville m23', time: 55 },
+        { name: 'Who-ville m39', time: 96 },
+        { name: 'Who-ville m48', time: 118 },
+        { name: 'Mr. Grinch m1', time: 141 }
+      ]
+    };
 
     // All instruments that appear in the file list
     const PARTS_MANIFEST = {
@@ -894,7 +747,7 @@ body::before {
       "Marimba": songList,
       "Glockenspiel": songList,
       "Harp": songList,
-      "Accordion": ['Elf'], // only exists in Elf
+      "Accordion": ['Elf'],
       "Piano": songList,
       "Soprano": songList,
       "Bass": songList,
@@ -910,6 +763,7 @@ body::before {
 
     let playPauseBtn = document.getElementById('play-pause');
     let speedSelect = document.getElementById('speed');
+
     const currentTimeDisplay = document.getElementById('current-time');
     const totalTimeDisplay = document.getElementById('total-time');
     const zoomInBtn = document.getElementById('zoom-in');
@@ -931,8 +785,7 @@ body::before {
     let combinedObjectUrl = null;
     let hiddenContainer = null;
 
-    // Shared Web Audio output chain. Both tracks feed the same master limiter,
-    // so their combined mix is limited rather than limiting each track separately.
+    // Shared Web Audio output chain
     let audioContext = null;
     let partGainNode = null;
     let combinedGainNode = null;
@@ -942,7 +795,7 @@ body::before {
     let partSourceNode = null;
     let combinedSourceNode = null;
 
-    const MAKEUP_GAIN = 2.8; // approximately +8.9 dB before limiting
+    const MAKEUP_GAIN = 2.8;
     const LIMITER_CEILING_DB = -0.1;
 
     const loadingOverlay = document.createElement('div');
@@ -957,116 +810,102 @@ body::before {
     }
 
     // ========== MASTER GAIN + OUTPUT LIMITER ==========
-    
-function connectAudioLimiter() {
-  const AudioContextClass =
-    window.AudioContext || window.webkitAudioContext;
 
-  if (!AudioContextClass) {
-    console.warn(
-      'Web Audio API unavailable; using standard player volume.'
-    );
-    return false;
-  }
+    function connectAudioLimiter() {
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
 
-  if (!audioContext) {
-    audioContext = new AudioContextClass();
-  }
+      if (!AudioContextClass) {
+        console.warn('Web Audio API unavailable; using standard player volume.');
+        return false;
+      }
 
-  const partMedia = wavesurferPart?.getMediaElement();
-  const combinedMedia = wavesurferCombined
-    ? wavesurferCombined.getMediaElement()
-    : null;
+      if (!audioContext) {
+        audioContext = new AudioContextClass();
+      }
 
-  // Verify that WaveSurfer supplied actual HTML audio elements.
-  if (!(partMedia instanceof HTMLMediaElement)) {
-    throw new Error(
-      'WaveSurfer did not provide a valid audio element for the part track.'
-    );
-  }
+      const partMedia = wavesurferPart?.getMediaElement();
+      const combinedMedia = wavesurferCombined
+        ? wavesurferCombined.getMediaElement()
+        : null;
 
-  if (
-    combinedMedia &&
-    !(combinedMedia instanceof HTMLMediaElement)
-  ) {
-    throw new Error(
-      'WaveSurfer did not provide a valid audio element for the combined track.'
-    );
-  }
+      if (!(partMedia instanceof HTMLMediaElement)) {
+        throw new Error(
+          'WaveSurfer did not provide a valid audio element for the part track.'
+        );
+      }
 
-  // Connect the student's part.
-  partSourceNode =
-    audioContext.createMediaElementSource(partMedia);
+      if (combinedMedia && !(combinedMedia instanceof HTMLMediaElement)) {
+        throw new Error(
+          'WaveSurfer did not provide a valid audio element for the combined track.'
+        );
+      }
 
-  partGainNode = audioContext.createGain();
-  partGainNode.gain.value = parseFloat(
-    document.getElementById('part-volume').value
-  );
+      partSourceNode = audioContext.createMediaElementSource(partMedia);
 
-  partSourceNode.connect(partGainNode);
+      partGainNode = audioContext.createGain();
+      partGainNode.gain.value = parseFloat(
+        document.getElementById('part-volume').value
+      );
 
-  // Connect the combined track, if available.
-  if (combinedMedia) {
-    combinedSourceNode =
-      audioContext.createMediaElementSource(combinedMedia);
+      partSourceNode.connect(partGainNode);
 
-    combinedGainNode = audioContext.createGain();
-    combinedGainNode.gain.value = parseFloat(
-      document.getElementById('combined-volume').value
-    );
+      if (combinedMedia) {
+        combinedSourceNode =
+          audioContext.createMediaElementSource(combinedMedia);
 
-    combinedSourceNode.connect(combinedGainNode);
-  }
+        combinedGainNode = audioContext.createGain();
+        combinedGainNode.gain.value = parseFloat(
+          document.getElementById('combined-volume').value
+        );
 
-  // Shared master gain.
-  masterGainNode = audioContext.createGain();
-  masterGainNode.gain.value = MAKEUP_GAIN;
+        combinedSourceNode.connect(combinedGainNode);
+      }
 
-  // Compressor limiter.
-  limiterNode = audioContext.createDynamicsCompressor();
-  limiterNode.threshold.value = LIMITER_CEILING_DB;
-  limiterNode.knee.value = 0;
-  limiterNode.ratio.value = 20;
-  limiterNode.attack.value = 0.003;
-  limiterNode.release.value = 0.12;
+      masterGainNode = audioContext.createGain();
+      masterGainNode.gain.value = MAKEUP_GAIN;
 
-  // Final hard ceiling.
-  clipCeilingNode = audioContext.createWaveShaper();
+      limiterNode = audioContext.createDynamicsCompressor();
+      limiterNode.threshold.value = LIMITER_CEILING_DB;
+      limiterNode.knee.value = 0;
+      limiterNode.ratio.value = 20;
+      limiterNode.attack.value = 0.003;
+      limiterNode.release.value = 0.12;
 
-  const ceiling = Math.pow(10, LIMITER_CEILING_DB / 20);
-  const curve = new Float32Array(65536);
+      clipCeilingNode = audioContext.createWaveShaper();
 
-  for (let i = 0; i < curve.length; i++) {
-    const x = (i * 2 / (curve.length - 1)) - 1;
-    curve[i] = Math.max(-ceiling, Math.min(ceiling, x));
-  }
+      const ceiling = Math.pow(10, LIMITER_CEILING_DB / 20);
+      const curve = new Float32Array(65536);
 
-  clipCeilingNode.curve = curve;
-  clipCeilingNode.oversample = '4x';
+      for (let i = 0; i < curve.length; i++) {
+        const x = (i * 2 / (curve.length - 1)) - 1;
+        curve[i] = Math.max(-ceiling, Math.min(ceiling, x));
+      }
 
-  // Connect everything to the shared output chain.
-  partGainNode.connect(masterGainNode);
+      clipCeilingNode.curve = curve;
+      clipCeilingNode.oversample = '4x';
 
-  if (combinedGainNode) {
-    combinedGainNode.connect(masterGainNode);
-  }
+      partGainNode.connect(masterGainNode);
 
-  masterGainNode.connect(limiterNode);
-  limiterNode.connect(clipCeilingNode);
-  clipCeilingNode.connect(audioContext.destination);
+      if (combinedGainNode) {
+        combinedGainNode.connect(masterGainNode);
+      }
 
-  // GainNodes now control volume.
-  wavesurferPart.setVolume(1);
+      masterGainNode.connect(limiterNode);
+      limiterNode.connect(clipCeilingNode);
+      clipCeilingNode.connect(audioContext.destination);
 
-  if (wavesurferCombined) {
-    wavesurferCombined.setVolume(1);
-  }
+      wavesurferPart.setVolume(1);
 
-  return true;
-}
+      if (wavesurferCombined) {
+        wavesurferCombined.setVolume(1);
+      }
 
+      return true;
+    }
 
     // ========== CLEANUP ==========
+
     function destroyPlayers() {
       try { partSourceNode?.disconnect(); } catch (e) {}
       try { combinedSourceNode?.disconnect(); } catch (e) {}
@@ -1075,78 +914,92 @@ function connectAudioLimiter() {
       try { masterGainNode?.disconnect(); } catch (e) {}
       try { limiterNode?.disconnect(); } catch (e) {}
       try { clipCeilingNode?.disconnect(); } catch (e) {}
+
       partSourceNode = combinedSourceNode = null;
-      partGainNode = combinedGainNode = masterGainNode = limiterNode = clipCeilingNode = null;
+      partGainNode = combinedGainNode = masterGainNode =
+        limiterNode = clipCeilingNode = null;
 
       if (wavesurferPart) {
         try { wavesurferPart.destroy(); } catch (e) {}
         wavesurferPart = null;
       }
+
       if (wavesurferCombined) {
         try { wavesurferCombined.destroy(); } catch (e) {}
         wavesurferCombined = null;
       }
+
       if (partObjectUrl) {
         URL.revokeObjectURL(partObjectUrl);
         partObjectUrl = null;
       }
+
       if (combinedObjectUrl) {
         URL.revokeObjectURL(combinedObjectUrl);
         combinedObjectUrl = null;
       }
+
       if (hiddenContainer && hiddenContainer.parentNode) {
         hiddenContainer.parentNode.removeChild(hiddenContainer);
         hiddenContainer = null;
       }
+
       isPlaying = false;
       pauseTime = 0;
     }
 
     // ========== CREATE PLAYERS ==========
-    
-function createPlayers() {
-  destroyPlayers();
 
-  // WaveSurfer 7 uses HTMLMediaElement by default.
-  // Do not specify the obsolete "backend" option.
-  wavesurferPart = WaveSurfer.create({
-    container: '#waveform',
-    waveColor: '#6b8299',
-    progressColor: '#5e768e',
-    cursorColor: '#d0d0d0',
-    barWidth: 2,
-    height: 100,
-    normalize: true
-  });
+    function createPlayers() {
+      destroyPlayers();
 
-  hiddenContainer = document.createElement('div');
-  hiddenContainer.style.cssText =
-    'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;';
+      wavesurferPart = WaveSurfer.create({
+        container: '#waveform',
+        waveColor: '#6b8299',
+        progressColor: '#5e768e',
+        cursorColor: '#d0d0d0',
+        barWidth: 2,
+        height: 100,
+        normalize: true
+      });
 
-  document.body.appendChild(hiddenContainer);
+      hiddenContainer = document.createElement('div');
+      hiddenContainer.style.cssText =
+        'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;';
 
-  wavesurferCombined = WaveSurfer.create({
-    container: hiddenContainer,
-    height: 0,
-    normalize: true
-  });
-}
+      document.body.appendChild(hiddenContainer);
 
+      wavesurferCombined = WaveSurfer.create({
+        container: hiddenContainer,
+        height: 0,
+        normalize: true
+      });
+    }
 
     // ========== SYNC CONTROLS ==========
+
     function syncPlay(offset = 0) {
       if (isPlaying || !wavesurferPart) return;
-      if (audioContext && audioContext.state === 'suspended') audioContext.resume();
+
+      if (audioContext && audioContext.state === 'suspended') {
+        audioContext.resume();
+      }
+
       isPlaying = true;
       playPauseBtn.textContent = 'Pause';
       playPauseBtn.classList.add('playing');
       playPauseBtn.disabled = false;
 
       const speed = parseFloat(speedSelect.value);
+
       wavesurferPart.setPlaybackRate(speed);
-      if (wavesurferCombined) wavesurferCombined.setPlaybackRate(speed);
+
+      if (wavesurferCombined) {
+        wavesurferCombined.setPlaybackRate(speed);
+      }
 
       wavesurferPart.play(offset);
+
       if (wavesurferCombined && wavesurferCombined.getVolume() > 0.001) {
         wavesurferCombined.play(offset);
       }
@@ -1154,41 +1007,56 @@ function createPlayers() {
 
     function syncPause() {
       if (!isPlaying) return;
+
       isPlaying = false;
+
       if (wavesurferPart) {
         pauseTime = wavesurferPart.getCurrentTime();
         wavesurferPart.pause();
       }
-      if (wavesurferCombined) wavesurferCombined.pause();
+
+      if (wavesurferCombined) {
+        wavesurferCombined.pause();
+      }
+
       playPauseBtn.textContent = 'Play';
       playPauseBtn.classList.remove('playing');
     }
 
     function syncSetTime(time) {
       const wasPlaying = isPlaying;
+
       if (isPlaying) {
         if (wavesurferPart) wavesurferPart.pause();
         if (wavesurferCombined) wavesurferCombined.pause();
         isPlaying = false;
       }
+
       pauseTime = time;
+
       if (wavesurferPart) wavesurferPart.setTime(time);
       if (wavesurferCombined) wavesurferCombined.setTime(time);
+
       currentTimeDisplay.textContent = formatTime(time);
+
       if (wasPlaying) syncPlay(time);
     }
 
     // ========== UI NAVIGATION ==========
+
     function showInstrumentSelection() {
       destroyPlayers();
+
       instrumentSelection.style.display = 'block';
       songSelection.style.display = 'none';
       playerSection.style.display = 'none';
+
       history.pushState({}, '', window.location.pathname);
       instrumentSelection.innerHTML = '';
 
       for (const [family, groups] of Object.entries(instruments)) {
         if (groups.flat().length === 0) continue;
+
         const familyDiv = document.createElement('div');
         familyDiv.className = 'family-section';
         familyDiv.innerHTML = `<h3 class="family-title">${family}</h3>`;
@@ -1196,6 +1064,7 @@ function createPlayers() {
         groups.forEach(group => {
           const groupDiv = document.createElement('div');
           groupDiv.className = 'instrument-group';
+
           group.forEach(file => {
             let name = file
               .replace(/_/g, ' ')
@@ -1207,24 +1076,35 @@ function createPlayers() {
             const btn = document.createElement('button');
             btn.className = 'btn';
             btn.textContent = name;
+
             btn.addEventListener('click', () => {
               selectedInstrument = file;
               showSongSelection();
             });
+
             groupDiv.appendChild(btn);
           });
+
           familyDiv.appendChild(groupDiv);
         });
+
         instrumentSelection.appendChild(familyDiv);
       }
     }
 
     function showSongSelection() {
       destroyPlayers();
+
       instrumentSelection.style.display = 'none';
       songSelection.style.display = 'block';
       playerSection.style.display = 'none';
-      history.pushState({}, '', `?instrument=${encodeURIComponent(selectedInstrument)}`);
+
+      history.pushState(
+        {},
+        '',
+        `?instrument=${encodeURIComponent(selectedInstrument)}`
+      );
+
       songSelection.innerHTML = '';
 
       const familyDiv = document.createElement('div');
@@ -1235,19 +1115,23 @@ function createPlayers() {
       backBtn.className = 'btn back-btn';
       backBtn.textContent = '← Back';
       backBtn.addEventListener('click', showInstrumentSelection);
+
       familyDiv.appendChild(backBtn);
 
       const title = document.createElement('div');
       title.className = 'instrument-title';
       title.textContent = selectedInstrument.replace(/_/g, ' ');
+
       familyDiv.appendChild(title);
 
       const columnsDiv = document.createElement('div');
       columnsDiv.className = 'song-columns';
+
       const act1Col = document.createElement('div');
       act1Col.className = 'song-column';
 
-      const availableSongsList = PARTS_MANIFEST[selectedInstrument] || songList;
+      const availableSongsList =
+        PARTS_MANIFEST[selectedInstrument] || songList;
 
       for (const item of songList) {
         const wrapper = document.createElement('div');
@@ -1277,65 +1161,70 @@ function createPlayers() {
     }
 
     // ========== MAIN PLAYER ==========
+
     async function showPlayer() {
       if (!selectedSong || !selectedInstrument) return;
 
-      // ========== SIMPLIFIED PATH (flat practicetracks folder) ==========
-const instrumentFileMap = {
-  'Violin_1': 'Violin_1',
-  'Violin_2': 'Violin_2',
-  'Violin_3': 'Violin_3',
-  'Viola': 'Viola',
-  'Cello_1': 'Cello_1',
-  'Cello_2': 'Cello_2',
-  'Cello_3': 'Cello_3',
-  'Contrabass': 'Contrabass',
-  'Flute_1': 'Flute_1',
-  'Flute_2': 'Flute_2',
-  'Flute_3': 'Flute_3',
-  'Oboe': 'Oboe',
-  'Clarinet_1': 'Clarinet_1',
-  'Clarinet_2': 'Clarinet_2',
-  'Bass_Clarinet': 'Bass_Clarinet',
-  'Alto_Sax_1': 'Alto_Sax_1',
-  'Alto_Sax_2': 'Alto_Sax_2',
-  'Tenor_Sax': 'Tenor_Sax',
-  'Trumpet_1': 'Trumpet_1',
-  'Trumpet_2': 'Trumpet_2',
-  'Trumpet_3': 'Trumpet_3',
-  'Horn_1': 'Horn_1',
-  'Horn_2': 'Horn_2',
-  'Trombone': 'Trombone',
-  'Tuba': 'Tuba',
-  'Percussion_1': 'Percussion_1',
-  'Aux_Percussion': 'Aux_Percussion',
-  'Drum_Kit': 'Drum_Kit',
-  'Timpani': 'Timpani',
-  'Marimba': 'Marimba',
-  'Glockenspiel': 'Glockenspiel',
-  'Harp': 'Harp',
-  'Accordion': 'Accordion',
-  'Piano': 'Piano',
-  'Soprano': 'Soprano',
-  'Bass': 'Bass',
-  'Conductor': 'Conductor'
-};
+      const instrumentFileMap = {
+        'Violin_1': 'Violin_1',
+        'Violin_2': 'Violin_2',
+        'Violin_3': 'Violin_3',
+        'Viola': 'Viola',
+        'Cello_1': 'Cello_1',
+        'Cello_2': 'Cello_2',
+        'Cello_3': 'Cello_3',
+        'Contrabass': 'Contrabass',
+        'Flute_1': 'Flute_1',
+        'Flute_2': 'Flute_2',
+        'Flute_3': 'Flute_3',
+        'Oboe': 'Oboe',
+        'Clarinet_1': 'Clarinet_1',
+        'Clarinet_2': 'Clarinet_2',
+        'Bass_Clarinet': 'Bass_Clarinet',
+        'Alto_Sax_1': 'Alto_Sax_1',
+        'Alto_Sax_2': 'Alto_Sax_2',
+        'Tenor_Sax': 'Tenor_Sax',
+        'Trumpet_1': 'Trumpet_1',
+        'Trumpet_2': 'Trumpet_2',
+        'Trumpet_3': 'Trumpet_3',
+        'Horn_1': 'Horn_1',
+        'Horn_2': 'Horn_2',
+        'Trombone': 'Trombone',
+        'Tuba': 'Tuba',
+        'Percussion_1': 'Percussion_1',
+        'Aux_Percussion': 'Aux_Percussion',
+        'Drum_Kit': 'Drum_Kit',
+        'Timpani': 'Timpani',
+        'Marimba': 'Marimba',
+        'Glockenspiel': 'Glockenspiel',
+        'Harp': 'Harp',
+        'Accordion': 'Accordion',
+        'Piano': 'Piano',
+        'Soprano': 'Soprano',
+        'Bass': 'Bass',
+        'Conductor': 'Conductor'
+      };
 
-const fileSuffix = instrumentFileMap[selectedInstrument] || selectedInstrument;
+      const fileSuffix =
+        instrumentFileMap[selectedInstrument] || selectedInstrument;
 
-const combinedFile = `${selectedFolder}/${selectedSong}.mp3`;
-const partFile     = `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
-// ================================================================
+      const combinedFile = `${selectedFolder}/${selectedSong}.mp3`;
+      const partFile =
+        `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
 
       instrumentSelection.style.display = 'none';
       songSelection.style.display = 'none';
       playerSection.style.display = 'block';
-      playerTitle.textContent = `${selectedInstrument.replace(/_/g, ' ')} - ${selectedSong}`;
+
+      playerTitle.textContent =
+        `${selectedInstrument.replace(/_/g, ' ')} - ${selectedSong}`;
 
       // Build measure list
       measureListContainer.innerHTML = '';
+
       const ul = document.createElement('ul');
       const markers = songsWithMarkers[selectedSong] || [];
+
       markers.forEach(m => {
         const li = document.createElement('li');
         li.textContent = m.name;
@@ -1343,13 +1232,16 @@ const partFile     = `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
         li.addEventListener('click', () => syncSetTime(m.time));
         ul.appendChild(li);
       });
+
       measureListContainer.appendChild(ul);
 
       loadingOverlay.style.display = 'flex';
       loadingOverlay.textContent = 'Loading audio...';
+
       playPauseBtn.disabled = true;
       playPauseBtn.textContent = 'Play';
       playPauseBtn.classList.remove('playing');
+
       currentTimeDisplay.textContent = '0:00';
       totalTimeDisplay.textContent = '0:00';
 
@@ -1370,8 +1262,12 @@ const partFile     = `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
             console.warn('❌ Part file not found:');
             console.warn('   File:', partFile);
             console.warn('   Status:', partResp.status);
-            console.warn('   Full URL:', window.location.origin + '/' + partFile);
+            console.warn(
+              '   Full URL:',
+              window.location.origin + '/' + partFile
+            );
           }
+
           loadingOverlay.textContent = 'Part not available';
           return;
         }
@@ -1380,7 +1276,10 @@ const partFile     = `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
         const combBlob = combResp.ok ? await combResp.blob() : null;
 
         if (DIAGNOSTIC_MODE && !combResp.ok) {
-          console.warn('⚠️ Combined track missing (will play part only):', combinedFile);
+          console.warn(
+            '⚠️ Combined track missing (will play part only):',
+            combinedFile
+          );
         }
 
         createPlayers();
@@ -1396,23 +1295,36 @@ const partFile     = `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
         const readyPromises = [
           new Promise(resolve => wavesurferPart.once('ready', resolve))
         ];
+
         if (combBlob) {
-          readyPromises.push(new Promise(resolve => wavesurferCombined.once('ready', resolve)));
+          readyPromises.push(
+            new Promise(resolve => wavesurferCombined.once('ready', resolve))
+          );
         }
+
         await Promise.all(readyPromises);
 
         connectAudioLimiter();
 
         const dur = wavesurferPart.getDuration();
+
         totalTimeDisplay.textContent = formatTime(dur);
         wavesurferPart.zoom(waveformContainer.clientWidth / dur);
         zoomLevel = 1;
 
         wavesurferPart.on('timeupdate', () => {
           const t = wavesurferPart.getCurrentTime();
+
           currentTimeDisplay.textContent = formatTime(t);
-          if (isPlaying && wavesurferCombined && wavesurferCombined.getVolume() > 0.001) {
-            if (Math.abs(wavesurferCombined.getCurrentTime() - t) > 0.08) {
+
+          if (
+            isPlaying &&
+            wavesurferCombined &&
+            wavesurferCombined.getVolume() > 0.001
+          ) {
+            if (
+              Math.abs(wavesurferCombined.getCurrentTime() - t) > 0.08
+            ) {
               wavesurferCombined.setTime(t);
             }
           }
@@ -1436,35 +1348,57 @@ const partFile     = `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
     }
 
     // ========== EVENT LISTENERS ==========
+
     playPauseBtn.addEventListener('click', () => {
       isPlaying ? syncPause() : syncPlay(pauseTime);
     });
 
     speedSelect.addEventListener('change', () => {
       const s = parseFloat(speedSelect.value);
+
       if (wavesurferPart) wavesurferPart.setPlaybackRate(s);
       if (wavesurferCombined) wavesurferCombined.setPlaybackRate(s);
     });
 
     document.getElementById('part-volume').addEventListener('input', e => {
-      if (partGainNode) partGainNode.gain.setTargetAtTime(parseFloat(e.target.value), audioContext.currentTime, 0.015);
+      if (partGainNode) {
+        partGainNode.gain.setTargetAtTime(
+          parseFloat(e.target.value),
+          audioContext.currentTime,
+          0.015
+        );
+      }
     });
 
     document.getElementById('combined-volume').addEventListener('input', e => {
-      if (combinedGainNode) combinedGainNode.gain.setTargetAtTime(parseFloat(e.target.value), audioContext.currentTime, 0.015);
+      if (combinedGainNode) {
+        combinedGainNode.gain.setTargetAtTime(
+          parseFloat(e.target.value),
+          audioContext.currentTime,
+          0.015
+        );
+      }
     });
 
     zoomInBtn.addEventListener('click', () => {
       if (!wavesurferPart) return;
+
       zoomLevel *= 1.5;
-      const base = waveformContainer.clientWidth / wavesurferPart.getDuration();
+
+      const base =
+        waveformContainer.clientWidth / wavesurferPart.getDuration();
+
       wavesurferPart.zoom(base * zoomLevel);
     });
 
     zoomOutBtn.addEventListener('click', () => {
       if (!wavesurferPart) return;
+
       zoomLevel = Math.max(1, zoomLevel / 1.5);
-      const base = waveformContainer.clientWidth / wavesurferPart.getDuration();
+
+      const base =
+        waveformContainer.clientWidth / wavesurferPart.getDuration();
+
       wavesurferPart.zoom(base * zoomLevel);
     });
 
@@ -1473,14 +1407,11 @@ const partFile     = `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
       showSongSelection();
     });
 
-    document.querySelector('.menu-toggle').addEventListener('click', () => {
-      document.querySelector('.menu-toggle').classList.toggle('open');
-      document.querySelector('.menu-items').classList.toggle('show');
-    });
-
     // ========== INIT ==========
+
     const params = new URLSearchParams(location.search);
     const urlInst = params.get('instrument');
+
     if (urlInst) {
       selectedInstrument = decodeURIComponent(urlInst);
       showSongSelection();
@@ -1488,62 +1419,57 @@ const partFile     = `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
       showInstrumentSelection();
     }
 
+    // ========== BACKGROUND PARALLAX ==========
 
-  // ========== BACKGROUND PARALLAX ==========
+    const parallaxImage = new Image();
+    parallaxImage.src = 'background.png';
 
-const parallaxImage = new Image();
-parallaxImage.src = 'background.png';
+    let renderedBackgroundHeight = window.innerHeight;
 
-let renderedBackgroundHeight = window.innerHeight;
+    function updateParallaxBackground() {
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
 
-function updateParallaxBackground() {
-  const viewportWidth = window.innerWidth;
-  const viewportHeight = window.innerHeight;
+      const scale = Math.max(
+        viewportWidth / parallaxImage.naturalWidth,
+        viewportHeight / parallaxImage.naturalHeight
+      );
 
-  // Calculate the scale needed to cover the entire viewport.
-  const scale = Math.max(
-    viewportWidth / parallaxImage.naturalWidth,
-    viewportHeight / parallaxImage.naturalHeight
-  );
+      renderedBackgroundHeight =
+        parallaxImage.naturalHeight * scale;
 
-  // Calculate the image's actual rendered height.
-  renderedBackgroundHeight = parallaxImage.naturalHeight * scale;
+      document.body.style.setProperty(
+        '--background-height',
+        `${renderedBackgroundHeight}px`
+      );
 
-  document.body.style.setProperty(
-    '--background-height',
-    `${renderedBackgroundHeight}px`
-  );
+      const maxScroll =
+        document.documentElement.scrollHeight - viewportHeight;
 
-  // Calculate how far the page can scroll.
-  const maxScroll =
-    document.documentElement.scrollHeight - viewportHeight;
+      const progress = maxScroll > 0
+        ? Math.min(1, Math.max(0, window.scrollY / maxScroll))
+        : 0;
 
-  const progress = maxScroll > 0
-    ? Math.min(1, Math.max(0, window.scrollY / maxScroll))
-    : 0;
+      const maxBackgroundShift =
+        renderedBackgroundHeight - viewportHeight;
 
-  // Move the background by exactly the amount needed
-  // to align its bottom with the viewport's bottom.
-  const maxBackgroundShift = renderedBackgroundHeight - viewportHeight;
+      document.body.style.setProperty(
+        '--background-shift',
+        `${-maxBackgroundShift * progress}px`
+      );
+    }
 
-  document.body.style.setProperty(
-    '--background-shift',
-    `${-maxBackgroundShift * progress}px`
-  );
-}
+    parallaxImage.onload = updateParallaxBackground;
 
-parallaxImage.onload = updateParallaxBackground;
+    window.addEventListener('scroll', updateParallaxBackground, {
+      passive: true
+    });
 
-window.addEventListener('scroll', updateParallaxBackground, {
-  passive: true
-});
+    window.addEventListener('resize', updateParallaxBackground);
+    window.addEventListener('load', updateParallaxBackground);
 
-window.addEventListener('resize', updateParallaxBackground);
-window.addEventListener('load', updateParallaxBackground);
-
-updateParallaxBackground();
+    updateParallaxBackground();
   </script>
-
 
 </body>
 </html>
