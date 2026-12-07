@@ -17,12 +17,8 @@
     }
 
     body {
-      background: linear-gradient(to bottom, #e6e6fa, #f0f8ff);
-      background-image: url('background.png');
-    background-attachment: fixed;
-    background-size: cover;
-    background-position: center bottom;
-    background-repeat: no-repeat;
+background: linear-gradient(to bottom, #e6e6fa, #f0f8ff);
+isolation: isolate;
       font-family: 'Roboto', sans-serif;
       min-height: 100vh;
       display: flex;
@@ -33,6 +29,26 @@
       margin: 0;
       width: 100%;
     }
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--background-height, 100vh);
+
+  background-image: url('background.png');
+  background-size: 100% 100%;
+  background-position: center top;
+  background-repeat: no-repeat;
+
+  transform: translate3d(0, var(--background-shift, 0px), 0);
+
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
 
     .container {
       width: 800px !important;
@@ -1471,6 +1487,63 @@ const partFile     = `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
     } else {
       showInstrumentSelection();
     }
+
+
+  // ========== BACKGROUND PARALLAX ==========
+
+const parallaxImage = new Image();
+parallaxImage.src = 'background.png';
+
+let renderedBackgroundHeight = window.innerHeight;
+
+function updateParallaxBackground() {
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+
+  // Calculate the scale needed to cover the entire viewport.
+  const scale = Math.max(
+    viewportWidth / parallaxImage.naturalWidth,
+    viewportHeight / parallaxImage.naturalHeight
+  );
+
+  // Calculate the image's actual rendered height.
+  renderedBackgroundHeight = parallaxImage.naturalHeight * scale;
+
+  document.body.style.setProperty(
+    '--background-height',
+    `${renderedBackgroundHeight}px`
+  );
+
+  // Calculate how far the page can scroll.
+  const maxScroll =
+    document.documentElement.scrollHeight - viewportHeight;
+
+  const progress = maxScroll > 0
+    ? Math.min(1, Math.max(0, window.scrollY / maxScroll))
+    : 0;
+
+  // Move the background by exactly the amount needed
+  // to align its bottom with the viewport's bottom.
+  const maxBackgroundShift = renderedBackgroundHeight - viewportHeight;
+
+  document.body.style.setProperty(
+    '--background-shift',
+    `${-maxBackgroundShift * progress}px`
+  );
+}
+
+parallaxImage.onload = updateParallaxBackground;
+
+window.addEventListener('scroll', updateParallaxBackground, {
+  passive: true
+});
+
+window.addEventListener('resize', updateParallaxBackground);
+window.addEventListener('load', updateParallaxBackground);
+
+updateParallaxBackground();
   </script>
+
+
 </body>
 </html>
