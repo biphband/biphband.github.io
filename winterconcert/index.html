@@ -46,7 +46,7 @@
       background-image: url('background.png');
       background-attachment: fixed;
       background-size: cover;
-      background-position: center bottom;
+      background-position: right 20px bottom 25%;
       background-repeat: no-repeat;
 
       font-family: 'Roboto', sans-serif;
@@ -71,6 +71,7 @@
     padding: 0 26px 100px;
     margin: 20px 0 30px;
     overflow: hidden;
+    position: relative;
 }
 
     /* Header image */
@@ -175,14 +176,14 @@
       margin-right: 0;
     }
 
+
+
     .logo {
       width: var(--logo-size);
       height: var(--logo-size);
-
       position: absolute;
       bottom: -30px;
       right: 25px;
-
       object-fit: contain;
     }
 
@@ -373,12 +374,6 @@
         flex: 1 1 100%;
         width: 100%;
       }
-
-      .logo {
-        width: 110px;
-        height: 110px;
-        right: 12px;
-      }
     }
   </style>
 </head>
@@ -422,6 +417,7 @@
         © Garrison Tubbs 2026
       </div>
     </div>
+    
   </div>
 
   <!-- Main Content -->
@@ -438,13 +434,11 @@
       class="space-y-6 mb-8"
     ></div>
 
-    <img
-      src="Full logo original.png"
-      class="logo"
-      alt="BIPH Band logo"
-    >
+    <img src="../logo.png" class="logo">
 
   </div>
+
+  
 
   <script>
     /*
