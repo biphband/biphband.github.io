@@ -774,25 +774,44 @@
     let selectedSong = '';
     let selectedFolder = 'practicetracks';
 
+    // ========== PLAYER STATE ==========
+
     let isPlaying = false;
     let pauseTime = 0;
+    let playbackRate = 1;
+    let playbackDuration = 0;
+    let isStartingPlayback = false;
 
-    // ========== PLAYER STATE ==========
     let wavesurferPart = null;
-    let wavesurferCombined = null;
     let partObjectUrl = null;
-    let combinedObjectUrl = null;
-    let hiddenContainer = null;
 
-    // Shared Web Audio output chain
+    // Decoded audio buffers. Both tracks use the same AudioContext clock.
+    let partBuffer = null;
+    let combinedBuffer = null;
+
     let audioContext = null;
+
+    // Independent volume controls.
     let partGainNode = null;
     let combinedGainNode = null;
+
+    // Shared output chain.
     let masterGainNode = null;
     let limiterNode = null;
     let clipCeilingNode = null;
-    let partSourceNode = null;
-    let combinedSourceNode = null;
+
+    // Active, one-shot AudioBufferSourceNodes.
+    let partBufferSource = null;
+    let combinedBufferSource = null;
+
+    // Shared playback clock.
+    let playbackStartContextTime = 0;
+    let playbackStartOffset = 0;
+
+    // Animation and loading protection.
+    let animationFrameId = null;
+    let lastWaveformUpdate = 0;
+    let playerGeneration = 0;
 
     const MAKEUP_GAIN = 2.8;
     const LIMITER_CEILING_DB = -0.1;
@@ -803,63 +822,55 @@
     waveformContainer.appendChild(loadingOverlay);
 
     function formatTime(seconds) {
-      const minutes = Math.floor(seconds / 60);
-      const secs = Math.floor(seconds % 60);
+      const safeSeconds = Math.max(0, Number(seconds) || 0);
+      const minutes = Math.floor(safeSeconds / 60);
+      const secs = Math.floor(safeSeconds % 60);
       return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
     }
 
-    // ========== MASTER GAIN + OUTPUT LIMITER ==========
+    // ========== AUDIO CONTEXT ==========
 
-    function connectAudioLimiter() {
+    function ensureAudioContext() {
       const AudioContextClass =
         window.AudioContext || window.webkitAudioContext;
 
       if (!AudioContextClass) {
-        console.warn('Web Audio API unavailable; using standard player volume.');
-        return false;
+        throw new Error('This browser does not support the Web Audio API.');
       }
 
-      if (!audioContext) {
+      if (!audioContext || audioContext.state === 'closed') {
         audioContext = new AudioContextClass();
       }
 
-      const partMedia = wavesurferPart?.getMediaElement();
-      const combinedMedia = wavesurferCombined
-        ? wavesurferCombined.getMediaElement()
-        : null;
+      return audioContext;
+    }
 
-      if (!(partMedia instanceof HTMLMediaElement)) {
-        throw new Error(
-          'WaveSurfer did not provide a valid audio element for the part track.'
-        );
-      }
+    // ========== OUTPUT CHAIN AND LIMITER ==========
 
-      if (combinedMedia && !(combinedMedia instanceof HTMLMediaElement)) {
-        throw new Error(
-          'WaveSurfer did not provide a valid audio element for the combined track.'
-        );
-      }
+    function connectAudioLimiter() {
+      ensureAudioContext();
 
-      partSourceNode = audioContext.createMediaElementSource(partMedia);
+      [
+        partGainNode,
+        combinedGainNode,
+        masterGainNode,
+        limiterNode,
+        clipCeilingNode
+      ].forEach(node => {
+        try {
+          node?.disconnect();
+        } catch (e) {}
+      });
 
       partGainNode = audioContext.createGain();
       partGainNode.gain.value = parseFloat(
         document.getElementById('part-volume').value
       );
 
-      partSourceNode.connect(partGainNode);
-
-      if (combinedMedia) {
-        combinedSourceNode =
-          audioContext.createMediaElementSource(combinedMedia);
-
-        combinedGainNode = audioContext.createGain();
-        combinedGainNode.gain.value = parseFloat(
-          document.getElementById('combined-volume').value
-        );
-
-        combinedSourceNode.connect(combinedGainNode);
-      }
+      combinedGainNode = audioContext.createGain();
+      combinedGainNode.gain.value = parseFloat(
+        document.getElementById('combined-volume').value
+      );
 
       masterGainNode = audioContext.createGain();
       masterGainNode.gain.value = MAKEUP_GAIN;
@@ -885,73 +896,285 @@
       clipCeilingNode.oversample = '4x';
 
       partGainNode.connect(masterGainNode);
-
-      if (combinedGainNode) {
-        combinedGainNode.connect(masterGainNode);
-      }
-
+      combinedGainNode.connect(masterGainNode);
       masterGainNode.connect(limiterNode);
       limiterNode.connect(clipCeilingNode);
       clipCeilingNode.connect(audioContext.destination);
+    }
 
-      wavesurferPart.setVolume(1);
+    // ========== SOURCE MANAGEMENT ==========
 
-      if (wavesurferCombined) {
-        wavesurferCombined.setVolume(1);
+    function stopActiveSources() {
+      const sources = [partBufferSource, combinedBufferSource];
+
+      partBufferSource = null;
+      combinedBufferSource = null;
+
+      sources.forEach(source => {
+        if (!source) return;
+
+        source.onended = null;
+
+        try {
+          source.stop();
+        } catch (e) {}
+
+        try {
+          source.disconnect();
+        } catch (e) {}
+      });
+    }
+
+    function getCurrentTime() {
+      if (!isPlaying || !audioContext) return pauseTime;
+
+      const elapsed = audioContext.currentTime - playbackStartContextTime;
+
+      return Math.min(
+        playbackDuration,
+        Math.max(0, playbackStartOffset + elapsed * playbackRate)
+      );
+    }
+
+    function updateWaveformPosition(time) {
+      if (!wavesurferPart) return;
+
+      try {
+        wavesurferPart.setTime(
+          Math.max(0, Math.min(playbackDuration, time))
+        );
+      } catch (e) {}
+    }
+
+    // ========== PLAYBACK UI CLOCK ==========
+
+    function stopPlaybackAnimation() {
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    }
+
+    function setPlaybackButton(playing) {
+      playPauseBtn.textContent = playing ? 'Pause' : 'Play';
+      playPauseBtn.classList.toggle('playing', playing);
+      playPauseBtn.disabled = !partBuffer;
+    }
+
+    function finishPlayback() {
+      if (!isPlaying) return;
+
+      stopPlaybackAnimation();
+      stopActiveSources();
+
+      isPlaying = false;
+      pauseTime = playbackDuration;
+
+      updateWaveformPosition(pauseTime);
+      currentTimeDisplay.textContent = formatTime(pauseTime);
+      setPlaybackButton(false);
+    }
+
+    function updatePlaybackUI() {
+      if (!isPlaying) return;
+
+      const time = getCurrentTime();
+      currentTimeDisplay.textContent = formatTime(time);
+
+      const now = performance.now();
+      if (now - lastWaveformUpdate >= 50) {
+        updateWaveformPosition(time);
+        lastWaveformUpdate = now;
       }
 
-      return true;
+      if (time >= playbackDuration - 0.025) {
+        finishPlayback();
+        return;
+      }
+
+      animationFrameId = requestAnimationFrame(updatePlaybackUI);
+    }
+
+    // ========== START BOTH TRACKS ON ONE CLOCK ==========
+
+    function startPlaybackAt(offset) {
+      if (!partBuffer || !audioContext || !partGainNode || !combinedGainNode) {
+        return;
+      }
+
+      offset = Math.max(
+        0,
+        Math.min(playbackDuration, Number(offset) || 0)
+      );
+
+      if (offset >= playbackDuration - 0.025) offset = 0;
+
+      stopActiveSources();
+
+      const remainingDuration = playbackDuration - offset;
+      const scheduledStart = audioContext.currentTime + 0.05;
+
+      const partSource = audioContext.createBufferSource();
+      partSource.buffer = partBuffer;
+      partSource.playbackRate.value = playbackRate;
+      partSource.connect(partGainNode);
+      partBufferSource = partSource;
+
+      let combinedSource = null;
+
+      if (combinedBuffer) {
+        combinedSource = audioContext.createBufferSource();
+        combinedSource.buffer = combinedBuffer;
+        combinedSource.playbackRate.value = playbackRate;
+        combinedSource.connect(combinedGainNode);
+        combinedBufferSource = combinedSource;
+      }
+
+      playbackStartContextTime = scheduledStart;
+      playbackStartOffset = offset;
+      pauseTime = offset;
+      isPlaying = true;
+
+      partSource.onended = () => {
+        if (partBufferSource !== partSource || !isPlaying) return;
+        finishPlayback();
+      };
+
+      // Identical scheduled start time, offset, and playback rate.
+      partSource.start(scheduledStart, offset, remainingDuration);
+
+      if (combinedSource) {
+        combinedSource.start(scheduledStart, offset, remainingDuration);
+      }
+
+      updateWaveformPosition(offset);
+      currentTimeDisplay.textContent = formatTime(offset);
+      setPlaybackButton(true);
+
+      stopPlaybackAnimation();
+      lastWaveformUpdate = 0;
+      animationFrameId = requestAnimationFrame(updatePlaybackUI);
+    }
+
+    // ========== PLAY / PAUSE / SEEK ==========
+
+    async function syncPlay(offset = pauseTime) {
+      if (isPlaying || isStartingPlayback || !partBuffer || !audioContext) return;
+
+      const generation = playerGeneration;
+      isStartingPlayback = true;
+
+      try {
+        await audioContext.resume();
+
+        if (generation !== playerGeneration || !partBuffer) return;
+
+        startPlaybackAt(offset);
+      } catch (error) {
+        console.error('Unable to start audio playback:', error);
+        setPlaybackButton(false);
+      } finally {
+        isStartingPlayback = false;
+      }
+    }
+
+    function syncPause() {
+      if (!isPlaying) return;
+
+      pauseTime = getCurrentTime();
+      isPlaying = false;
+
+      stopPlaybackAnimation();
+      stopActiveSources();
+
+      updateWaveformPosition(pauseTime);
+      currentTimeDisplay.textContent = formatTime(pauseTime);
+      setPlaybackButton(false);
+    }
+
+    function seekTo(time) {
+      if (!partBuffer) return;
+
+      const wasPlaying = isPlaying;
+      const targetTime = Math.max(
+        0,
+        Math.min(playbackDuration, Number(time) || 0)
+      );
+
+      if (wasPlaying) {
+        isPlaying = false;
+        stopPlaybackAnimation();
+        stopActiveSources();
+      }
+
+      pauseTime = targetTime;
+      updateWaveformPosition(targetTime);
+      currentTimeDisplay.textContent = formatTime(targetTime);
+
+      if (wasPlaying) syncPlay(targetTime);
+    }
+
+    function syncSetTime(time) {
+      seekTo(time);
     }
 
     // ========== CLEANUP ==========
 
     function destroyPlayers() {
-      try { partSourceNode?.disconnect(); } catch (e) {}
-      try { combinedSourceNode?.disconnect(); } catch (e) {}
-      try { partGainNode?.disconnect(); } catch (e) {}
-      try { combinedGainNode?.disconnect(); } catch (e) {}
-      try { masterGainNode?.disconnect(); } catch (e) {}
-      try { limiterNode?.disconnect(); } catch (e) {}
-      try { clipCeilingNode?.disconnect(); } catch (e) {}
+      playerGeneration++;
+      isPlaying = false;
+      isStartingPlayback = false;
 
-      partSourceNode = combinedSourceNode = null;
-      partGainNode = combinedGainNode = masterGainNode =
-        limiterNode = clipCeilingNode = null;
+      stopPlaybackAnimation();
+      stopActiveSources();
 
-      if (wavesurferPart) {
-        try { wavesurferPart.destroy(); } catch (e) {}
-        wavesurferPart = null;
-      }
-
-      if (wavesurferCombined) {
-        try { wavesurferCombined.destroy(); } catch (e) {}
-        wavesurferCombined = null;
-      }
+      try {
+        wavesurferPart?.destroy();
+      } catch (e) {}
+      wavesurferPart = null;
 
       if (partObjectUrl) {
         URL.revokeObjectURL(partObjectUrl);
         partObjectUrl = null;
       }
 
-      if (combinedObjectUrl) {
-        URL.revokeObjectURL(combinedObjectUrl);
-        combinedObjectUrl = null;
-      }
+      [
+        partGainNode,
+        combinedGainNode,
+        masterGainNode,
+        limiterNode,
+        clipCeilingNode
+      ].forEach(node => {
+        try {
+          node?.disconnect();
+        } catch (e) {}
+      });
 
-      if (hiddenContainer && hiddenContainer.parentNode) {
-        hiddenContainer.parentNode.removeChild(hiddenContainer);
-        hiddenContainer = null;
-      }
+      partGainNode = null;
+      combinedGainNode = null;
+      masterGainNode = null;
+      limiterNode = null;
+      clipCeilingNode = null;
 
-      isPlaying = false;
+      partBuffer = null;
+      combinedBuffer = null;
+
+      playbackDuration = 0;
+      playbackStartContextTime = 0;
+      playbackStartOffset = 0;
       pauseTime = 0;
+      playbackRate = parseFloat(speedSelect.value) || 1;
+
+      setPlaybackButton(false);
+
+      if (loadingOverlay.parentNode !== waveformContainer) {
+        waveformContainer.appendChild(loadingOverlay);
+      }
     }
 
-    // ========== CREATE PLAYERS ==========
+    // ========== CREATE WAVEFORM DISPLAY ==========
 
     function createPlayers() {
-      destroyPlayers();
-
       wavesurferPart = WaveSurfer.create({
         container: '#waveform',
         waveColor: '#6b8299',
@@ -959,86 +1182,17 @@
         cursorColor: '#d0d0d0',
         barWidth: 2,
         height: 100,
-        normalize: true
+        normalize: true,
+        interact: true
       });
 
-      hiddenContainer = document.createElement('div');
-      hiddenContainer.style.cssText =
-        'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;';
+      // WaveSurfer is used only to display the waveform and cursor.
+      // Audible playback is handled exclusively by AudioBufferSourceNodes.
+      wavesurferPart.setVolume(0);
 
-      document.body.appendChild(hiddenContainer);
-
-      wavesurferCombined = WaveSurfer.create({
-        container: hiddenContainer,
-        height: 0,
-        normalize: true
-      });
-    }
-
-    // ========== SYNC CONTROLS ==========
-
-    function syncPlay(offset = 0) {
-      if (isPlaying || !wavesurferPart) return;
-
-      if (audioContext && audioContext.state === 'suspended') {
-        audioContext.resume();
+      if (loadingOverlay.parentNode !== waveformContainer) {
+        waveformContainer.appendChild(loadingOverlay);
       }
-
-      isPlaying = true;
-      playPauseBtn.textContent = 'Pause';
-      playPauseBtn.classList.add('playing');
-      playPauseBtn.disabled = false;
-
-      const speed = parseFloat(speedSelect.value);
-
-      wavesurferPart.setPlaybackRate(speed);
-
-      if (wavesurferCombined) {
-        wavesurferCombined.setPlaybackRate(speed);
-      }
-
-      wavesurferPart.play(offset);
-
-      if (wavesurferCombined && wavesurferCombined.getVolume() > 0.001) {
-        wavesurferCombined.play(offset);
-      }
-    }
-
-    function syncPause() {
-      if (!isPlaying) return;
-
-      isPlaying = false;
-
-      if (wavesurferPart) {
-        pauseTime = wavesurferPart.getCurrentTime();
-        wavesurferPart.pause();
-      }
-
-      if (wavesurferCombined) {
-        wavesurferCombined.pause();
-      }
-
-      playPauseBtn.textContent = 'Play';
-      playPauseBtn.classList.remove('playing');
-    }
-
-    function syncSetTime(time) {
-      const wasPlaying = isPlaying;
-
-      if (isPlaying) {
-        if (wavesurferPart) wavesurferPart.pause();
-        if (wavesurferCombined) wavesurferCombined.pause();
-        isPlaying = false;
-      }
-
-      pauseTime = time;
-
-      if (wavesurferPart) wavesurferPart.setTime(time);
-      if (wavesurferCombined) wavesurferCombined.setTime(time);
-
-      currentTimeDisplay.textContent = formatTime(time);
-
-      if (wasPlaying) syncPlay(time);
     }
 
     // ========== UI NAVIGATION ==========
@@ -1164,6 +1318,9 @@
     async function showPlayer() {
       if (!selectedSong || !selectedInstrument) return;
 
+      destroyPlayers();
+      const generation = playerGeneration;
+
       const instrumentFileMap = {
         'Violin_1': 'Violin_1',
         'Violin_2': 'Violin_2',
@@ -1218,17 +1375,16 @@
       playerTitle.textContent =
         `${selectedInstrument.replace(/_/g, ' ')} - ${selectedSong}`;
 
-      // Build measure list
       measureListContainer.innerHTML = '';
 
       const ul = document.createElement('ul');
       const markers = songsWithMarkers[selectedSong] || [];
 
-      markers.forEach(m => {
+      markers.forEach(marker => {
         const li = document.createElement('li');
-        li.textContent = m.name;
-        li.dataset.time = m.time;
-        li.addEventListener('click', () => syncSetTime(m.time));
+        li.textContent = marker.name;
+        li.dataset.time = marker.time;
+        li.addEventListener('click', () => syncSetTime(marker.time));
         ul.appendChild(li);
       });
 
@@ -1245,6 +1401,9 @@
       totalTimeDisplay.textContent = '0:00';
 
       try {
+        // Create the context synchronously within the song-selection gesture.
+        ensureAudioContext();
+
         if (DIAGNOSTIC_MODE) {
           console.log('Attempting to load:');
           console.log('  Part     →', partFile);
@@ -1256,17 +1415,13 @@
           fetch(combinedFile)
         ]);
 
+        if (generation !== playerGeneration) return;
+
         if (!partResp.ok) {
           if (DIAGNOSTIC_MODE) {
-            console.warn('❌ Part file not found:');
-            console.warn('   File:', partFile);
-            console.warn('   Status:', partResp.status);
-            console.warn(
-              '   Full URL:',
-              window.location.origin + '/' + partFile
-            );
+            console.warn('Part file not found:', partFile);
+            console.warn('Status:', partResp.status);
           }
-
           loadingOverlay.textContent = 'Part not available';
           return;
         }
@@ -1274,135 +1429,215 @@
         const partBlob = await partResp.blob();
         const combBlob = combResp.ok ? await combResp.blob() : null;
 
-        if (DIAGNOSTIC_MODE && !combResp.ok) {
+        if (generation !== playerGeneration) return;
+
+        if (DIAGNOSTIC_MODE && !combBlob) {
           console.warn(
-            '⚠️ Combined track missing (will play part only):',
+            'Combined track missing; playing the part track only:',
             combinedFile
           );
         }
 
-        createPlayers();
+        loadingOverlay.textContent = 'Preparing audio...';
 
-        partObjectUrl = URL.createObjectURL(partBlob);
-        wavesurferPart.load(partObjectUrl);
+        const partArrayBuffer = await partBlob.arrayBuffer();
+        const combinedArrayBuffer = combBlob
+          ? await combBlob.arrayBuffer()
+          : null;
 
-        if (combBlob) {
-          combinedObjectUrl = URL.createObjectURL(combBlob);
-          wavesurferCombined.load(combinedObjectUrl);
-        }
+        if (generation !== playerGeneration) return;
 
-        const readyPromises = [
-          new Promise(resolve => wavesurferPart.once('ready', resolve))
+        const decodePromises = [
+          audioContext.decodeAudioData(partArrayBuffer.slice(0))
         ];
 
-        if (combBlob) {
-          readyPromises.push(
-            new Promise(resolve => wavesurferCombined.once('ready', resolve))
+        if (combinedArrayBuffer) {
+          decodePromises.push(
+            audioContext.decodeAudioData(combinedArrayBuffer.slice(0))
           );
         }
 
-        await Promise.all(readyPromises);
+        const decodedTracks = await Promise.all(decodePromises);
+
+        if (generation !== playerGeneration) return;
+
+        partBuffer = decodedTracks[0];
+        combinedBuffer = decodedTracks[1] || null;
+
+        playbackDuration = combinedBuffer
+          ? Math.min(partBuffer.duration, combinedBuffer.duration)
+          : partBuffer.duration;
+
+        if (
+          combinedBuffer &&
+          Math.abs(partBuffer.duration - combinedBuffer.duration) > 0.25
+        ) {
+          console.warn(
+            'The two tracks have noticeably different durations:',
+            {
+              part: partBuffer.duration,
+              combined: combinedBuffer.duration
+            }
+          );
+        }
+
+        if (!playbackDuration || !Number.isFinite(playbackDuration)) {
+          throw new Error('The audio files have an invalid duration.');
+        }
 
         connectAudioLimiter();
+        createPlayers();
 
-        const dur = wavesurferPart.getDuration();
+        partObjectUrl = URL.createObjectURL(partBlob);
 
-        totalTimeDisplay.textContent = formatTime(dur);
-        wavesurferPart.zoom(waveformContainer.clientWidth / dur);
-        zoomLevel = 1;
+        // Reuse the decoded part-track samples for the waveform display.
+        const waveformChannels = [];
+        for (let channel = 0; channel < partBuffer.numberOfChannels; channel++) {
+          waveformChannels.push(partBuffer.getChannelData(channel));
+        }
 
-        wavesurferPart.on('timeupdate', () => {
-          const t = wavesurferPart.getCurrentTime();
+        const readyPromise = new Promise((resolve, reject) => {
+          wavesurferPart.once('ready', resolve);
+          wavesurferPart.once('error', reject);
+        });
 
-          currentTimeDisplay.textContent = formatTime(t);
+        wavesurferPart.load(
+          partObjectUrl,
+          waveformChannels,
+          partBuffer.duration
+        );
 
-          if (
-            isPlaying &&
-            wavesurferCombined &&
-            wavesurferCombined.getVolume() > 0.001
-          ) {
-            if (
-              Math.abs(wavesurferCombined.getCurrentTime() - t) > 0.08
-            ) {
-              wavesurferCombined.setTime(t);
-            }
+        await readyPromise;
+
+        if (generation !== playerGeneration) return;
+
+        // WaveSurfer's media element is never used for audible playback.
+        wavesurferPart.setVolume(0);
+
+        wavesurferPart.on('interaction', newTime => {
+          if (Number.isFinite(newTime)) {
+            seekTo(newTime);
+          } else {
+            seekTo(wavesurferPart.getCurrentTime());
           }
         });
 
-        wavesurferPart.on('interaction', () => {
-          syncSetTime(wavesurferPart.getCurrentTime());
-        });
+        wavesurferPart.setTime(0);
+
+        const waveformDuration = wavesurferPart.getDuration();
+        if (waveformDuration > 0) {
+          const baseZoom =
+            waveformContainer.clientWidth / waveformDuration;
+          wavesurferPart.zoom(baseZoom);
+        }
+
+        zoomLevel = 1;
+        playbackRate = parseFloat(speedSelect.value) || 1;
+        pauseTime = 0;
+
+        totalTimeDisplay.textContent = formatTime(playbackDuration);
+        currentTimeDisplay.textContent = '0:00';
 
         loadingOverlay.style.display = 'none';
         playPauseBtn.disabled = false;
 
         if (DIAGNOSTIC_MODE) {
-          console.log('✅ Tracks ready. Duration:', dur.toFixed(2), 's');
+          console.log('Tracks ready:', {
+            partDuration: partBuffer.duration.toFixed(2),
+            combinedDuration: combinedBuffer
+              ? combinedBuffer.duration.toFixed(2)
+              : 'Not available',
+            playbackDuration: playbackDuration.toFixed(2),
+            sampleRate: audioContext.sampleRate
+          });
         }
 
-      } catch (e) {
-        console.error('❌ Error loading audio:', e);
+      } catch (error) {
+        if (generation !== playerGeneration) return;
+
+        console.error('Error loading audio:', error);
+        loadingOverlay.style.display = 'flex';
         loadingOverlay.textContent = 'Error loading audio';
+        playPauseBtn.disabled = true;
+        stopActiveSources();
+        isPlaying = false;
       }
     }
 
     // ========== EVENT LISTENERS ==========
 
     playPauseBtn.addEventListener('click', () => {
-      isPlaying ? syncPause() : syncPlay(pauseTime);
+      if (isPlaying) {
+        syncPause();
+      } else {
+        syncPlay(pauseTime);
+      }
     });
 
+    // Change both active sources at the same AudioContext instant.
+    // No stop/restart is needed, avoiding interruptions during speed changes.
     speedSelect.addEventListener('change', () => {
-      const s = parseFloat(speedSelect.value);
+      const newSpeed = parseFloat(speedSelect.value);
+      if (!Number.isFinite(newSpeed) || newSpeed <= 0) return;
 
-      if (wavesurferPart) wavesurferPart.setPlaybackRate(s);
-      if (wavesurferCombined) wavesurferCombined.setPlaybackRate(s);
+      if (isPlaying && audioContext) {
+        const now = audioContext.currentTime;
+        const currentPosition = getCurrentTime();
+
+        playbackStartOffset = currentPosition;
+        playbackStartContextTime = now;
+        playbackRate = newSpeed;
+
+        partBufferSource?.playbackRate.setValueAtTime(newSpeed, now);
+        combinedBufferSource?.playbackRate.setValueAtTime(newSpeed, now);
+      } else {
+        playbackRate = newSpeed;
+      }
     });
 
     document.getElementById('part-volume').addEventListener('input', e => {
-      if (partGainNode) {
-        partGainNode.gain.setTargetAtTime(
-          parseFloat(e.target.value),
-          audioContext.currentTime,
-          0.015
-        );
-      }
+      if (!partGainNode || !audioContext) return;
+
+      partGainNode.gain.setTargetAtTime(
+        parseFloat(e.target.value),
+        audioContext.currentTime,
+        0.015
+      );
     });
 
     document.getElementById('combined-volume').addEventListener('input', e => {
-      if (combinedGainNode) {
-        combinedGainNode.gain.setTargetAtTime(
-          parseFloat(e.target.value),
-          audioContext.currentTime,
-          0.015
-        );
-      }
+      if (!combinedGainNode || !audioContext) return;
+
+      combinedGainNode.gain.setTargetAtTime(
+        parseFloat(e.target.value),
+        audioContext.currentTime,
+        0.015
+      );
     });
 
     zoomInBtn.addEventListener('click', () => {
       if (!wavesurferPart) return;
 
+      const duration = wavesurferPart.getDuration();
+      if (!duration) return;
+
       zoomLevel *= 1.5;
-
-      const base =
-        waveformContainer.clientWidth / wavesurferPart.getDuration();
-
+      const base = waveformContainer.clientWidth / duration;
       wavesurferPart.zoom(base * zoomLevel);
     });
 
     zoomOutBtn.addEventListener('click', () => {
       if (!wavesurferPart) return;
 
+      const duration = wavesurferPart.getDuration();
+      if (!duration) return;
+
       zoomLevel = Math.max(1, zoomLevel / 1.5);
-
-      const base =
-        waveformContainer.clientWidth / wavesurferPart.getDuration();
-
+      const base = waveformContainer.clientWidth / duration;
       wavesurferPart.zoom(base * zoomLevel);
     });
 
     songBackBtn.addEventListener('click', () => {
-      destroyPlayers();
       showSongSelection();
     });
 
