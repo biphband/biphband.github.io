@@ -1,0 +1,943 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10251F">
+
+<title>You're a Mean One, Mr. Grinch — Cue Cards</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --green: #10251F;
+  --green2: #19382D;
+  --red: #D64B43;
+  --cream: #F5F0DF;
+  --gold: #D9B96D;
+  --muted: #AFC2B4;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--green);
+  color: var(--cream);
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'DM Sans', sans-serif;
+}
+
+#presentation {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 45%,
+      #294B3C 0%,
+      #19382D 45%,
+      #10251F 100%
+    );
+}
+
+/* ==========================================
+   BACKGROUND TEXTURE
+========================================== */
+
+#presentation::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .12;
+
+  background-image:
+    radial-gradient(#ffffff 1px, transparent 1px),
+    radial-gradient(#ffffff 1px, transparent 1px);
+
+  background-size: 80px 80px, 130px 130px;
+  background-position: 0 0, 40px 45px;
+}
+
+/* ==========================================
+   FALLING SNOW
+========================================== */
+
+.snow {
+  position: absolute;
+  inset: -100px 0 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: .32;
+
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, white 99%, transparent),
+    radial-gradient(2px 2px at 100px 100px, white 99%, transparent),
+    radial-gradient(3px 3px at 180px 60px, white 99%, transparent),
+    radial-gradient(2px 2px at 250px 160px, white 99%, transparent);
+
+  background-size: 280px 220px;
+
+  animation: snowfall 18s linear infinite;
+}
+
+@keyframes snowfall {
+  from {
+    transform: translateY(-100px);
+  }
+
+  to {
+    transform: translateY(220px);
+  }
+}
+
+/* ==========================================
+   HEADER
+========================================== */
+
+header {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  padding: 20px 30px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: var(--muted);
+}
+
+#counter {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+/* ==========================================
+   MAIN SLIDE
+========================================== */
+
+#slide {
+  position: relative;
+  z-index: 3;
+
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 55px 5vw 50px;
+
+  opacity: 1;
+  transform: translateY(0);
+
+  transition:
+    opacity .2s ease,
+    transform .2s ease;
+}
+
+#slide.changing {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.content {
+  width: 100%;
+  max-width: 1700px;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: clamp(3px, .7vh, 9px);
+}
+
+/* ==========================================
+   VERSE HEADING
+========================================== */
+
+.eyebrow {
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(11px, 1.3vw, 16px);
+  font-weight: 700;
+  letter-spacing: 5px;
+  color: var(--gold);
+
+  margin-bottom: clamp(5px, 1vh, 14px);
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   LYRIC CUE LINES
+========================================== */
+
+.cue-line {
+  width: 100%;
+  text-align: center;
+
+  white-space: nowrap;
+  line-height: .86;
+
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(48px, 10vw, 150px);
+
+  color: var(--cream);
+}
+
+/* Smaller connecting words */
+
+.cue-line small {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .30em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+  vertical-align: middle;
+}
+
+/* ==========================================
+   TEXT COLORS AND EMPHASIS
+========================================== */
+
+.red {
+  color: var(--red);
+}
+
+.gold {
+  color: var(--gold);
+}
+
+.cream {
+  color: var(--cream);
+}
+
+/*
+   IMPORTANT WORD SIZE
+
+   This increases all emphasized words and phrases
+   inside the cue lines, without enlarging the
+   smaller connecting words.
+*/
+
+/* CURRENT SIZE: 20% larger */
+
+
+
+.cue-line > span {
+  font-size: 1.5em;
+}
+
+.cue-line > span.large {
+  font-size: 1.55em;
+}
+
+
+/* Original individual emphasis classes */
+
+.large {
+  font-size: 1.25em;
+}
+
+.medium {
+  font-size: .85em;
+}
+
+.italic {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+}
+
+/* Spacing between lyric phrases */
+
+.phrase-gap {
+  height: clamp(0px, .2vh, 3px);
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   OPENING TITLE CARD
+========================================== */
+
+.title-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  text-align: center;
+
+  border: 1px solid rgba(217,185,109,.35);
+
+  padding: 30px;
+}
+
+.title-card .pretitle {
+  color: var(--gold);
+
+  font-size: clamp(12px, 1.5vw, 18px);
+  font-weight: 700;
+  letter-spacing: 6px;
+
+  margin-bottom: 5vh;
+}
+
+.title-card .title-line {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(65px, 13vw, 180px);
+  line-height: .85;
+  white-space: nowrap;
+}
+
+.title-card .title-red {
+  color: var(--red);
+}
+
+.title-card .title-subtitle {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+
+  color: var(--gold);
+  font-size: clamp(22px, 4vw, 48px);
+
+  margin-top: 4vh;
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+footer {
+  position: absolute;
+  z-index: 5;
+
+  bottom: 0;
+  left: 0;
+  right: 0;
+
+  padding: 15px 30px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  color: #8FA99A;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+/* ==========================================
+   NAVIGATION ZONES
+========================================== */
+
+/* Entire left and right halves are clickable */
+
+.zone {
+  position: absolute;
+  z-index: 4;
+
+  top: 55px;
+  bottom: 45px;
+
+  width: 50%;
+  cursor: pointer;
+}
+
+.zone.left {
+  left: 0;
+}
+
+.zone.right {
+  right: 0;
+}
+
+/* ==========================================
+   CONTROLS
+========================================== */
+
+.controls {
+  position: absolute;
+  z-index: 8;
+
+  right: 25px;
+  bottom: 15px; /* Distance from bottom of screen */
+
+  display: flex;
+  gap: 8px;
+}
+
+button {
+  width: 38px;
+  height: 38px;
+
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.2);
+
+  background: rgba(255,255,255,.08);
+  color: var(--cream);
+
+  cursor: pointer;
+  font-size: 18px;
+
+  transition: background .2s;
+}
+
+button:hover {
+  background: var(--red);
+}
+
+/* ==========================================
+   PROGRESS BAR
+========================================== */
+
+.progress {
+  position: absolute;
+  z-index: 9;
+
+  bottom: 0;
+  left: 0;
+
+  height: 3px;
+  width: 0;
+
+  background: var(--red);
+
+  transition: width .3s ease;
+}
+
+/* ==========================================
+   BLANK FINAL SLIDE
+========================================== */
+
+#presentation.is-blank {
+  background: #10251F;
+}
+
+#presentation.is-blank::before,
+#presentation.is-blank .snow,
+#presentation.is-blank header,
+#presentation.is-blank footer,
+#presentation.is-blank .controls,
+#presentation.is-blank .progress {
+  display: none;
+}
+
+/* ==========================================
+   FULLSCREEN
+========================================== */
+
+:fullscreen .controls {
+  opacity: .15;
+  transition: opacity .3s;
+}
+
+:fullscreen .controls:hover {
+  opacity: 1;
+}
+
+/* ==========================================
+   SMALLER SCREENS
+========================================== */
+
+@media(max-width: 700px) {
+
+  #slide {
+    padding: 65px 4vw 60px;
+  }
+
+  .content {
+    gap: 1.2vh;
+  }
+
+  .cue-line {
+    font-size: clamp(32px, 8vw, 65px);
+  }
+
+  header {
+    padding: 15px 18px;
+  }
+
+  footer {
+    padding: 12px 18px;
+  }
+
+  .controls {
+    right: 15px;
+    bottom: 15px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="presentation">
+
+  <div class="snow"></div>
+
+  <header>
+    <div class="brand">BIPH MUSIC</div>
+    <div id="counter">01 / 06</div>
+  </header>
+
+  <main id="slide">
+    <div class="content" id="content"></div>
+  </main>
+
+  <div class="zone left" onclick="previous()"></div>
+  <div class="zone right" onclick="next()"></div>
+
+  <footer>
+    <span>MR. GRINCH</span>
+  </footer>
+
+  <div class="controls">
+    <button onclick="previous()" aria-label="Previous">‹</button>
+    <button onclick="toggleFullscreen()" aria-label="Fullscreen">⛶</button>
+    <button onclick="next()" aria-label="Next">›</button>
+  </div>
+
+  <div class="progress" id="progress"></div>
+
+</div>
+
+<script>
+
+// ==========================================
+// CUE CARD CONTENT
+// ==========================================
+
+const slides = [
+
+  // OPENING TITLE CARD
+
+  {
+    type: "title"
+  },
+
+
+  // VERSE 1
+
+  {
+    title: "VERSE 1",
+
+    lines: [
+      `<small>You're a</small> <span class="red">MEAN ONE</span> <small>Mister Grinch</small>`,
+
+      `<span class="gold">HEEL</span>`,
+
+      `<span class="cream">CUDDLY</span> <small>as a</small> <span class="red">CACTUS</span>`,
+
+      `<span class="gold">CHARMING</span> <small>as an</small> <span class="red">EEL</span> <small>Mister Grinch</small>`,
+
+      `<span class="red large">BAD BANANA</span> <small>with a</small>`,
+
+      `<span class="gold">GREASY, BLACK PEEL</span>`
+    ]
+  },
+
+
+  // VERSE 2
+
+  {
+    title: "VERSE 2",
+
+    lines: [
+      `<small>You're a</small> <span class="red">MONSTER</span> <small>Mister Grinch</small>`,
+
+      `<small>Your heart's an</small> <span class="gold">EMPTY HOLE</span>`,
+
+      `<small>Your brain is full of</small> <span class="red">SPIDERS</span>`,
+
+      `<small>You've got</small> <span class="gold">GARLIC</span> <small>in your</small> <span class="red">SOUL</span> <small>Mister Grinch</small>`,
+
+      `<span class="cream">39.5 <small>FOOT</small></span>`,
+
+      `<span class="red large">POLE</span>`
+    ]
+  },
+
+
+  // VERSE 3
+
+  {
+    title: "VERSE 3",
+
+    lines: [
+      `<small>You're a</small> <span class="red">VILE ONE</span> <small>Mister Grinch</small>`,
+
+      `<small>You have</small> <span class="gold">TERMITES</span> <small>in your</small> <span class="red">SMILE</span>`,
+
+      `<span class="gold">TENDER SWEETNESS</span>`,
+
+      `<small>Of a</small> <span class="red large">SEASICK CROCODILE</span> <small>Mister Grinch</small>`,
+
+      `<small>Given a choice between the two of you</small>`,
+
+      `<span class="gold">CHOICE</span> <small>between the</small> <span class="red">TWO</span>`,
+
+      `<span class="cream large">SEASICK CROCODILE</span>`
+    ]
+  },
+
+
+  // VERSE 4
+
+  {
+    title: "VERSE 4",
+
+    lines: [
+      `<small>You're a</small> <span class="red">FOUL ONE</span> <small>Mister Grinch</small>`,
+
+      `<span class="gold">NASTY WASTY SKUNK</span>`,
+
+      `<span class="red">UNWASHED SOCKS</span>`,
+
+      `<small>Your soul is full of</small> <span class="gold">GUNK</span> <small>Mister Grinch</small>`,
+
+      `<span class="cream">THREE WORDS</span>`,
+
+      `<small>that best describe you</small>`,
+
+      `<span class="gold">I QUOTE</span>`,
+
+      `<span class="red large italic">STINK · STANK · STUNK</span>`
+    ]
+  },
+
+
+  // BLANK FINAL SLIDE
+
+  {
+    type: "blank"
+  }
+
+];
+
+
+// ==========================================
+// PRESENTATION ENGINE
+// ==========================================
+
+let current = 0;
+let busy = false;
+
+const presentation = document.getElementById('presentation');
+const slide = document.getElementById('slide');
+const content = document.getElementById('content');
+
+function render() {
+
+  if (busy) return;
+
+  busy = true;
+
+  slide.classList.add('changing');
+
+  setTimeout(() => {
+
+    const item = slides[current];
+
+    let html = "";
+
+    // Blank page styling
+
+    presentation.classList.toggle(
+      'is-blank',
+      item.type === 'blank'
+    );
+
+
+    // TITLE CARD
+
+    if (item.type === 'title') {
+
+      html = `
+        <div class="title-card">
+
+          <div class="pretitle">
+            A CHRISTMAS PERFORMANCE
+          </div>
+
+          <div class="title-line">
+            YOU'RE A
+          </div>
+
+          <div class="title-line title-red">
+            MEAN ONE
+          </div>
+
+          <div class="title-subtitle">
+            Mr. Grinch
+          </div>
+
+        </div>
+      `;
+
+    }
+
+
+    // BLANK FINAL PAGE
+
+    else if (item.type === 'blank') {
+
+      html = '';
+
+    }
+
+
+    // LYRIC VERSE PAGES
+
+    else {
+
+      html = `
+        <div class="eyebrow">
+          ${item.title}
+        </div>
+      `;
+
+      item.lines.forEach((line, index) => {
+
+        html += `
+          <div class="cue-line">
+            ${line}
+          </div>
+        `;
+
+        if (index !== item.lines.length - 1) {
+
+          html += `<div class="phrase-gap"></div>`;
+
+        }
+
+      });
+
+    }
+
+
+    content.innerHTML = html;
+
+
+    // UPDATE SLIDE COUNTER
+
+    document.getElementById('counter').textContent =
+      String(current + 1).padStart(2, '0') +
+      ' / ' +
+      String(slides.length).padStart(2, '0');
+
+
+    // UPDATE PROGRESS BAR
+
+    document.getElementById('progress').style.width =
+      ((current + 1) / slides.length * 100) + '%';
+
+
+    slide.classList.remove('changing');
+
+    fitText();
+
+    busy = false;
+
+  }, 200);
+
+}
+
+
+// ==========================================
+// AUTOMATIC TEXT FITTING
+// ==========================================
+
+function fitText() {
+
+  const targets = content.querySelectorAll(
+    '.cue-line, .title-line, .title-subtitle'
+  );
+
+  // Reset to original CSS sizes.
+
+  targets.forEach(element => {
+    element.style.fontSize = '';
+  });
+
+  requestAnimationFrame(() => {
+
+    if (!targets.length) return;
+
+    const availableHeight = content.clientHeight;
+    const availableWidth = content.clientWidth;
+
+    let totalHeight = content.scrollHeight;
+    let widestLine = 0;
+
+    targets.forEach(element => {
+
+      widestLine = Math.max(
+        widestLine,
+        element.scrollWidth
+      );
+
+    });
+
+    // Calculate the necessary scaling.
+
+    const heightRatio = availableHeight / totalHeight;
+    const widthRatio = availableWidth / widestLine;
+
+    let scale = Math.min(
+      1,
+      heightRatio,
+      widthRatio
+    );
+
+    // Leave a small safety margin.
+
+    scale *= 0.97;
+
+    if (scale < 1) {
+
+      targets.forEach(element => {
+
+        const originalSize =
+          parseFloat(getComputedStyle(element).fontSize);
+
+        element.style.fontSize =
+          (originalSize * scale) + 'px';
+
+      });
+
+    }
+
+  });
+
+}
+
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+
+function next() {
+
+  if (current < slides.length - 1) {
+
+    current++;
+    render();
+
+  }
+
+}
+
+function previous() {
+
+  if (current > 0) {
+
+    current--;
+    render();
+
+  }
+
+}
+
+
+// ==========================================
+// FULLSCREEN
+// ==========================================
+
+function toggleFullscreen() {
+
+  if (!document.fullscreenElement) {
+
+    document.documentElement.requestFullscreen?.();
+
+  } else {
+
+    document.exitFullscreen?.();
+
+  }
+
+}
+
+
+// ==========================================
+// KEYBOARD CONTROLS
+// ==========================================
+
+document.addEventListener('keydown', e => {
+
+  if (
+    ['ArrowRight', 'ArrowDown', ' '].includes(e.key)
+  ) {
+
+    e.preventDefault();
+    next();
+
+  }
+
+  if (
+    ['ArrowLeft', 'ArrowUp', 'Backspace'].includes(e.key)
+  ) {
+
+    e.preventDefault();
+    previous();
+
+  }
+
+  if (e.key === 'f' || e.key === 'F') {
+
+    toggleFullscreen();
+
+  }
+
+});
+
+
+// ==========================================
+// RESIZE HANDLING
+// ==========================================
+
+window.addEventListener('resize', fitText);
+
+
+// ==========================================
+// START PRESENTATION
+// ==========================================
+
+render();
+
+</script>
+
+</body>
+</html>
