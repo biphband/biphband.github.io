@@ -9,6 +9,7 @@
   <link rel="icon" href="https://cdn.glitch.global/bed65df6-4eb8-4247-853c-e198a6399561/icons%2FBGicon.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/wavesurfer.js/7.7.6/wavesurfer.min.js"></script>
 
   <style>
     @font-face {
@@ -228,10 +229,8 @@
       border: 2px solid #6b8299;
       border-radius: 8px;
       cursor: pointer;
-      overflow-x: auto;
-      overflow-y: hidden;
+      overflow: hidden;
       box-sizing: border-box;
-      -webkit-overflow-scrolling: touch;
     }
 
     .zoom-controls {
@@ -616,7 +615,7 @@
             <button class="zoom-btn" id="zoom-out">-</button>
             <button class="zoom-btn" id="zoom-in">+</button>
           </div>
-          <div id="waveform" aria-label="Audio timeline. Tap or click to seek."></div>
+          <div id="waveform"></div>
         </div>
 
         <div class="time-display">
@@ -929,7 +928,6 @@ const songsWithMarkers = {
       "Conductor": songList
     };
 
-
     const instrumentSelection = document.getElementById('instrument-selection');
     const songSelection = document.getElementById('song-selection');
     const playerSection = document.getElementById('player-section');
@@ -937,8 +935,9 @@ const songsWithMarkers = {
     const waveformContainer = document.getElementById('waveform');
     const measureListContainer = document.getElementById('measure-list-container');
 
-    const playPauseBtn = document.getElementById('play-pause');
-    const speedSelect = document.getElementById('speed');
+    let playPauseBtn = document.getElementById('play-pause');
+    let speedSelect = document.getElementById('speed');
+
     const currentTimeDisplay = document.getElementById('current-time');
     const totalTimeDisplay = document.getElementById('total-time');
     const zoomInBtn = document.getElementById('zoom-in');
@@ -950,27 +949,44 @@ const songsWithMarkers = {
     let selectedSong = '';
     let selectedFolder = 'practicetracks';
 
-    // Low-memory streaming player state.
-    let partAudio = null;
-    let combinedAudio = null;
-    let partMediaSource = null;
-    let combinedMediaSource = null;
-    let audioContext = null;
-
-    let partGainNode = null;
-    let combinedGainNode = null;
-    let masterGainNode = null;
-    let limiterNode = null;
+    // ========== PLAYER STATE ==========
 
     let isPlaying = false;
-    let isStartingPlayback = false;
     let pauseTime = 0;
     let playbackRate = 1;
     let playbackDuration = 0;
+    let isStartingPlayback = false;
+
+    let wavesurferPart = null;
+    let partObjectUrl = null;
+
+    // Decoded audio buffers. Both tracks use the same AudioContext clock.
+    let partBuffer = null;
+    let combinedBuffer = null;
+
+    let audioContext = null;
+
+    // Independent volume controls.
+    let partGainNode = null;
+    let combinedGainNode = null;
+
+    // Shared output chain.
+    let masterGainNode = null;
+    let limiterNode = null;
+    let clipCeilingNode = null;
+
+    // Active, one-shot AudioBufferSourceNodes.
+    let partBufferSource = null;
+    let combinedBufferSource = null;
+
+    // Shared playback clock.
+    let playbackStartContextTime = 0;
+    let playbackStartOffset = 0;
+
+    // Animation and loading protection.
     let animationFrameId = null;
-    let lastSyncCheck = 0;
+    let lastWaveformUpdate = 0;
     let playerGeneration = 0;
-    let waveformPeaks = null;
 
     const MAKEUP_GAIN = 2.8;
     const LIMITER_CEILING_DB = -0.1;
@@ -980,22 +996,14 @@ const songsWithMarkers = {
     loadingOverlay.textContent = 'Loading audio...';
     waveformContainer.appendChild(loadingOverlay);
 
-    const timelineCanvas = document.createElement('canvas');
-    timelineCanvas.id = 'streaming-timeline-canvas';
-    timelineCanvas.style.display = 'block';
-    timelineCanvas.style.height = '96px';
-    timelineCanvas.style.maxWidth = 'none';
-    timelineCanvas.style.touchAction = 'pan-y';
-    waveformContainer.appendChild(timelineCanvas);
-
-    const timelineContext = timelineCanvas.getContext('2d');
-
     function formatTime(seconds) {
       const safeSeconds = Math.max(0, Number(seconds) || 0);
       const minutes = Math.floor(safeSeconds / 60);
       const secs = Math.floor(safeSeconds % 60);
       return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
     }
+
+    // ========== AUDIO CONTEXT ==========
 
     function ensureAudioContext() {
       const AudioContextClass =
@@ -1012,29 +1020,22 @@ const songsWithMarkers = {
       return audioContext;
     }
 
-    function disconnectAudioGraph() {
+    // ========== OUTPUT CHAIN AND LIMITER ==========
+
+    function connectAudioLimiter() {
+      ensureAudioContext();
+
       [
-        partMediaSource,
-        combinedMediaSource,
         partGainNode,
         combinedGainNode,
         masterGainNode,
-        limiterNode
+        limiterNode,
+        clipCeilingNode
       ].forEach(node => {
-        try { node?.disconnect(); } catch (e) {}
+        try {
+          node?.disconnect();
+        } catch (e) {}
       });
-
-      partMediaSource = null;
-      combinedMediaSource = null;
-      partGainNode = null;
-      combinedGainNode = null;
-      masterGainNode = null;
-      limiterNode = null;
-    }
-
-    function connectAudioGraph() {
-      ensureAudioContext();
-      disconnectAudioGraph();
 
       partGainNode = audioContext.createGain();
       partGainNode.gain.value = parseFloat(
@@ -1056,31 +1057,71 @@ const songsWithMarkers = {
       limiterNode.attack.value = 0.003;
       limiterNode.release.value = 0.12;
 
-      partMediaSource = audioContext.createMediaElementSource(partAudio);
-      partMediaSource.connect(partGainNode);
-      partGainNode.connect(masterGainNode);
+      clipCeilingNode = audioContext.createWaveShaper();
 
-      if (combinedAudio) {
-        combinedMediaSource =
-          audioContext.createMediaElementSource(combinedAudio);
-        combinedMediaSource.connect(combinedGainNode);
-        combinedGainNode.connect(masterGainNode);
+      const ceiling = Math.pow(10, LIMITER_CEILING_DB / 20);
+      const curve = new Float32Array(65536);
+
+      for (let i = 0; i < curve.length; i++) {
+        const x = (i * 2 / (curve.length - 1)) - 1;
+        curve[i] = Math.max(-ceiling, Math.min(ceiling, x));
       }
 
+      clipCeilingNode.curve = curve;
+      clipCeilingNode.oversample = '4x';
+
+      partGainNode.connect(masterGainNode);
+      combinedGainNode.connect(masterGainNode);
       masterGainNode.connect(limiterNode);
-      limiterNode.connect(audioContext.destination);
+      limiterNode.connect(clipCeilingNode);
+      clipCeilingNode.connect(audioContext.destination);
     }
 
-    function setPlaybackButton(playing) {
-      playPauseBtn.textContent = playing ? 'Pause' : 'Play';
-      playPauseBtn.classList.toggle('playing', playing);
-      playPauseBtn.disabled = !partAudio || !playbackDuration;
+    // ========== SOURCE MANAGEMENT ==========
+
+    function stopActiveSources() {
+      const sources = [partBufferSource, combinedBufferSource];
+
+      partBufferSource = null;
+      combinedBufferSource = null;
+
+      sources.forEach(source => {
+        if (!source) return;
+
+        source.onended = null;
+
+        try {
+          source.stop();
+        } catch (e) {}
+
+        try {
+          source.disconnect();
+        } catch (e) {}
+      });
     }
 
     function getCurrentTime() {
-      if (!partAudio) return pauseTime;
-      return Math.max(0, Math.min(playbackDuration, partAudio.currentTime || 0));
+      if (!isPlaying || !audioContext) return pauseTime;
+
+      const elapsed = audioContext.currentTime - playbackStartContextTime;
+
+      return Math.min(
+        playbackDuration,
+        Math.max(0, playbackStartOffset + elapsed * playbackRate)
+      );
     }
+
+    function updateWaveformPosition(time) {
+      if (!wavesurferPart) return;
+
+      try {
+        wavesurferPart.setTime(
+          Math.max(0, Math.min(playbackDuration, time))
+        );
+      } catch (e) {}
+    }
+
+    // ========== PLAYBACK UI CLOCK ==========
 
     function stopPlaybackAnimation() {
       if (animationFrameId !== null) {
@@ -1089,51 +1130,39 @@ const songsWithMarkers = {
       }
     }
 
-    function pauseElements() {
-      try { partAudio?.pause(); } catch (e) {}
-      try { combinedAudio?.pause(); } catch (e) {}
+    function setPlaybackButton(playing) {
+      playPauseBtn.textContent = playing ? 'Pause' : 'Play';
+      playPauseBtn.classList.toggle('playing', playing);
+      playPauseBtn.disabled = !partBuffer;
     }
 
     function finishPlayback() {
       if (!isPlaying) return;
 
-      isPlaying = false;
-      pauseElements();
       stopPlaybackAnimation();
+      stopActiveSources();
 
+      isPlaying = false;
       pauseTime = playbackDuration;
-      if (partAudio) partAudio.currentTime = playbackDuration;
-      if (combinedAudio) {
-        try { combinedAudio.currentTime = playbackDuration; } catch (e) {}
-      }
 
-      drawTimeline();
+      updateWaveformPosition(pauseTime);
       currentTimeDisplay.textContent = formatTime(pauseTime);
       setPlaybackButton(false);
     }
 
     function updatePlaybackUI() {
-      if (!isPlaying || !partAudio) return;
+      if (!isPlaying) return;
 
       const time = getCurrentTime();
       currentTimeDisplay.textContent = formatTime(time);
 
-      // HTML media elements use independent clocks. Correct only meaningful
-      // drift, avoiding constant seeks that could create audible artifacts.
       const now = performance.now();
-      if (combinedAudio && now - lastSyncCheck > 500) {
-        const drift = Math.abs(partAudio.currentTime - combinedAudio.currentTime);
-        if (drift > 0.14) {
-          try {
-            combinedAudio.currentTime = partAudio.currentTime;
-          } catch (e) {}
-        }
-        lastSyncCheck = now;
+      if (now - lastWaveformUpdate >= 50) {
+        updateWaveformPosition(time);
+        lastWaveformUpdate = now;
       }
 
-      drawTimeline();
-
-      if (time >= playbackDuration - 0.04) {
+      if (time >= playbackDuration - 0.025) {
         finishPlayback();
         return;
       }
@@ -1141,275 +1170,205 @@ const songsWithMarkers = {
       animationFrameId = requestAnimationFrame(updatePlaybackUI);
     }
 
-    async function startPlaybackAt(offset) {
-      if (!partAudio || !audioContext || isStartingPlayback) return;
+    // ========== START BOTH TRACKS ON ONE CLOCK ==========
 
-      offset = Math.max(0, Math.min(playbackDuration, Number(offset) || 0));
-      if (offset >= playbackDuration - 0.04) offset = 0;
+    function startPlaybackAt(offset) {
+      if (!partBuffer || !audioContext || !partGainNode || !combinedGainNode) {
+        return;
+      }
 
-      isStartingPlayback = true;
+      offset = Math.max(
+        0,
+        Math.min(playbackDuration, Number(offset) || 0)
+      );
+
+      if (offset >= playbackDuration - 0.025) offset = 0;
+
+      stopActiveSources();
+
+      const remainingDuration = playbackDuration - offset;
+      const scheduledStart = audioContext.currentTime + 0.05;
+
+      const partSource = audioContext.createBufferSource();
+      partSource.buffer = partBuffer;
+      partSource.playbackRate.value = playbackRate;
+      partSource.connect(partGainNode);
+      partBufferSource = partSource;
+
+      let combinedSource = null;
+
+      if (combinedBuffer) {
+        combinedSource = audioContext.createBufferSource();
+        combinedSource.buffer = combinedBuffer;
+        combinedSource.playbackRate.value = playbackRate;
+        combinedSource.connect(combinedGainNode);
+        combinedBufferSource = combinedSource;
+      }
+
+      playbackStartContextTime = scheduledStart;
+      playbackStartOffset = offset;
       pauseTime = offset;
+      isPlaying = true;
+
+      partSource.onended = () => {
+        if (partBufferSource !== partSource || !isPlaying) return;
+        finishPlayback();
+      };
+
+      // Identical scheduled start time, offset, and playback rate.
+      partSource.start(scheduledStart, offset, remainingDuration);
+
+      if (combinedSource) {
+        combinedSource.start(scheduledStart, offset, remainingDuration);
+      }
+
+      updateWaveformPosition(offset);
+      currentTimeDisplay.textContent = formatTime(offset);
+      setPlaybackButton(true);
+
+      stopPlaybackAnimation();
+      lastWaveformUpdate = 0;
+      animationFrameId = requestAnimationFrame(updatePlaybackUI);
+    }
+
+    // ========== PLAY / PAUSE / SEEK ==========
+
+    async function syncPlay(offset = pauseTime) {
+      if (isPlaying || isStartingPlayback || !partBuffer || !audioContext) return;
+
+      const generation = playerGeneration;
+      isStartingPlayback = true;
 
       try {
-        // Set both positions and rates before starting either element.
-        partAudio.currentTime = offset;
-        partAudio.playbackRate = playbackRate;
+        await audioContext.resume();
 
-        if (combinedAudio) {
-          combinedAudio.currentTime = offset;
-          combinedAudio.playbackRate = playbackRate;
-        }
+        if (generation !== playerGeneration || !partBuffer) return;
 
-        // Invoke resume() and play() in the same user-activation turn.
-        const resumePromise = audioContext.state === 'suspended'
-          ? audioContext.resume()
-          : Promise.resolve();
-
-        const playPromises = [Promise.resolve(partAudio.play())];
-        if (combinedAudio) {
-          playPromises.push(Promise.resolve(combinedAudio.play()));
-        }
-
-        await Promise.all([resumePromise, ...playPromises]);
-
-        isPlaying = true;
-        lastSyncCheck = 0;
-        setPlaybackButton(true);
-        stopPlaybackAnimation();
-        animationFrameId = requestAnimationFrame(updatePlaybackUI);
+        startPlaybackAt(offset);
       } catch (error) {
-        pauseElements();
-        isPlaying = false;
-        console.error('Unable to start streamed audio:', error);
-        loadingOverlay.style.display = 'flex';
-        loadingOverlay.textContent =
-          'Playback could not start. Tap Play again or reload the page.';
+        console.error('Unable to start audio playback:', error);
         setPlaybackButton(false);
       } finally {
         isStartingPlayback = false;
       }
     }
 
-    function syncPlay(offset = pauseTime) {
-      if (isPlaying || isStartingPlayback || !partAudio) return;
-      startPlaybackAt(offset);
-    }
-
     function syncPause() {
-      if (!isPlaying || !partAudio) return;
+      if (!isPlaying) return;
 
       pauseTime = getCurrentTime();
       isPlaying = false;
-      pauseElements();
-      stopPlaybackAnimation();
 
+      stopPlaybackAnimation();
+      stopActiveSources();
+
+      updateWaveformPosition(pauseTime);
       currentTimeDisplay.textContent = formatTime(pauseTime);
-      drawTimeline();
       setPlaybackButton(false);
     }
 
     function seekTo(time) {
-      if (!partAudio) return;
+      if (!partBuffer) return;
 
+      const wasPlaying = isPlaying;
       const targetTime = Math.max(
         0,
         Math.min(playbackDuration, Number(time) || 0)
       );
-      const wasPlaying = isPlaying;
 
-      try {
-        partAudio.currentTime = targetTime;
-        if (combinedAudio) combinedAudio.currentTime = targetTime;
-      } catch (error) {
-        console.warn('Unable to seek both audio tracks:', error);
+      if (wasPlaying) {
+        isPlaying = false;
+        stopPlaybackAnimation();
+        stopActiveSources();
       }
 
       pauseTime = targetTime;
+      updateWaveformPosition(targetTime);
       currentTimeDisplay.textContent = formatTime(targetTime);
-      drawTimeline();
 
-      if (wasPlaying) {
-        // Keep both streams running; the periodic drift correction will
-        // compensate for any small difference in seek completion time.
-        isPlaying = true;
-      }
+      if (wasPlaying) syncPlay(targetTime);
     }
+
+    function syncSetTime(time) {
+      seekTo(time);
+    }
+
+    // ========== CLEANUP ==========
 
     function destroyPlayers() {
       playerGeneration++;
       isPlaying = false;
       isStartingPlayback = false;
-      stopPlaybackAnimation();
-      pauseElements();
 
-      [partAudio, combinedAudio].forEach(audio => {
-        if (!audio) return;
+      stopPlaybackAnimation();
+      stopActiveSources();
+
+      try {
+        wavesurferPart?.destroy();
+      } catch (e) {}
+      wavesurferPart = null;
+
+      if (partObjectUrl) {
+        URL.revokeObjectURL(partObjectUrl);
+        partObjectUrl = null;
+      }
+
+      [
+        partGainNode,
+        combinedGainNode,
+        masterGainNode,
+        limiterNode,
+        clipCeilingNode
+      ].forEach(node => {
         try {
-          audio.removeAttribute('src');
-          audio.load();
+          node?.disconnect();
         } catch (e) {}
       });
 
-      partAudio = null;
-      combinedAudio = null;
-      disconnectAudioGraph();
+      partGainNode = null;
+      combinedGainNode = null;
+      masterGainNode = null;
+      limiterNode = null;
+      clipCeilingNode = null;
+
+      partBuffer = null;
+      combinedBuffer = null;
 
       playbackDuration = 0;
+      playbackStartContextTime = 0;
+      playbackStartOffset = 0;
       pauseTime = 0;
       playbackRate = parseFloat(speedSelect.value) || 1;
-      waveformPeaks = null;
-      lastSyncCheck = 0;
 
       setPlaybackButton(false);
-      loadingOverlay.style.display = 'flex';
-      loadingOverlay.textContent = 'Loading audio...';
-      drawTimeline();
+
+      if (loadingOverlay.parentNode !== waveformContainer) {
+        waveformContainer.appendChild(loadingOverlay);
+      }
     }
 
-    function waitForMetadata(audio, label, generation) {
-      return new Promise((resolve, reject) => {
-        if (audio.readyState >= 1 && Number.isFinite(audio.duration)) {
-          resolve(audio.duration);
-          return;
-        }
+    // ========== CREATE WAVEFORM DISPLAY ==========
 
-        const cleanup = () => {
-          audio.removeEventListener('loadedmetadata', onReady);
-          audio.removeEventListener('error', onError);
-        };
-
-        const onReady = () => {
-          cleanup();
-          if (generation !== playerGeneration) {
-            reject(new Error('Loading cancelled.'));
-            return;
-          }
-          resolve(audio.duration);
-        };
-
-        const onError = () => {
-          cleanup();
-          reject(new Error(`${label} audio could not be loaded.`));
-        };
-
-        audio.addEventListener('loadedmetadata', onReady, { once: true });
-        audio.addEventListener('error', onError, { once: true });
-        audio.load();
+    function createPlayers() {
+      wavesurferPart = WaveSurfer.create({
+        container: '#waveform',
+        waveColor: '#6b8299',
+        progressColor: '#5e768e',
+        cursorColor: '#d0d0d0',
+        barWidth: 2,
+        height: 100,
+        normalize: true,
+        interact: true
       });
-    }
 
-    async function loadOptionalWaveformPeaks(partFile, generation) {
-      // Optional sidecar format: [track-name].mp3.peaks.json containing
-      // either { "peaks": [0..1, ...] } or a plain numeric array.
-      try {
-        const response = await fetch(`${partFile}.peaks.json`);
-        if (!response.ok || generation !== playerGeneration) return null;
+      // WaveSurfer is used only to display the waveform and cursor.
+      // Audible playback is handled exclusively by AudioBufferSourceNodes.
+      wavesurferPart.setVolume(0);
 
-        const data = await response.json();
-        const values = Array.isArray(data) ? data : data.peaks;
-        if (!Array.isArray(values) || !values.length) return null;
-
-        return values
-          .slice(0, 6000)
-          .map(value => Math.max(0, Math.min(1, Number(value) || 0)));
-      } catch (error) {
-        // The sidecar is optional; absence does not affect audio playback.
-        return null;
+      if (loadingOverlay.parentNode !== waveformContainer) {
+        waveformContainer.appendChild(loadingOverlay);
       }
     }
-
-    function drawTimeline() {
-      if (!timelineCanvas || !timelineContext) return;
-
-      const visibleWidth = Math.max(240, waveformContainer.clientWidth || 600);
-      const logicalWidth = Math.max(visibleWidth, visibleWidth * zoomLevel);
-      const height = 96;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-
-      timelineCanvas.style.width = `${logicalWidth}px`;
-      timelineCanvas.style.height = `${height}px`;
-      timelineCanvas.width = Math.round(logicalWidth * dpr);
-      timelineCanvas.height = Math.round(height * dpr);
-
-      const ctx = timelineContext;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, logicalWidth, height);
-
-      // A quiet center line keeps the timeline readable without decoding audio.
-      ctx.strokeStyle = 'rgba(226, 194, 125, 0.48)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, height / 2);
-      ctx.lineTo(logicalWidth, height / 2);
-      ctx.stroke();
-
-      if (waveformPeaks && waveformPeaks.length) {
-        const step = logicalWidth / waveformPeaks.length;
-        ctx.fillStyle = '#7893a2';
-        for (let i = 0; i < waveformPeaks.length; i++) {
-          const amplitude = waveformPeaks[i] * 37;
-          const x = i * step;
-          ctx.fillRect(
-            x,
-            height / 2 - amplitude,
-            Math.max(1, step * 0.68),
-            Math.max(1, amplitude * 2)
-          );
-        }
-      } else {
-        ctx.fillStyle = 'rgba(255, 242, 216, 0.68)';
-        ctx.font = '12px Roboto, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(
-          'Streaming timeline · waveform preview not supplied',
-          logicalWidth / 2,
-          17
-        );
-      }
-
-      // Measure markers are drawn directly onto the lightweight timeline.
-      const markers = songsWithMarkers[selectedSong] || [];
-      if (playbackDuration > 0) {
-        markers.forEach((marker, index) => {
-          const x = (marker.time / playbackDuration) * logicalWidth;
-          ctx.strokeStyle = index === 0
-            ? 'rgba(226, 194, 125, 0.95)'
-            : 'rgba(226, 194, 125, 0.55)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(x, 30);
-          ctx.lineTo(x, height - 5);
-          ctx.stroke();
-        });
-
-        const currentTime = partAudio
-          ? partAudio.currentTime
-          : pauseTime;
-        const progressX = Math.max(
-          0,
-          Math.min(logicalWidth, (currentTime / playbackDuration) * logicalWidth)
-        );
-
-        ctx.fillStyle = 'rgba(255, 242, 216, 0.95)';
-        ctx.fillRect(progressX - 1, 0, 2, height);
-      }
-    }
-
-    function handleTimelineSeek(event) {
-      if (!playbackDuration) return;
-
-      const rect = timelineCanvas.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const logicalX = x;
-      const target = Math.max(
-        0,
-        Math.min(playbackDuration, (logicalX / timelineCanvas.clientWidth) * playbackDuration)
-      );
-
-      seekTo(target);
-    }
-
-    timelineCanvas.addEventListener('click', handleTimelineSeek);
 
     // ========== UI NAVIGATION ==========
 
@@ -1435,7 +1394,7 @@ const songsWithMarkers = {
           groupDiv.className = 'instrument-group';
 
           group.forEach(file => {
-            const name = file
+            let name = file
               .replace(/_/g, ' ')
               .replace(/Saxophone/g, 'Sax')
               .split(' ')
@@ -1484,11 +1443,13 @@ const songsWithMarkers = {
       backBtn.className = 'btn back-btn';
       backBtn.textContent = '← Back';
       backBtn.addEventListener('click', showInstrumentSelection);
+
       familyDiv.appendChild(backBtn);
 
       const title = document.createElement('div');
       title.className = 'instrument-title';
       title.textContent = selectedInstrument.replace(/_/g, ' ');
+
       familyDiv.appendChild(title);
 
       const columnsDiv = document.createElement('div');
@@ -1527,7 +1488,7 @@ const songsWithMarkers = {
       songSelection.appendChild(familyDiv);
     }
 
-    // ========== MAIN PLAYER: STREAMED AUDIO, NO FULL-FILE DECODE ==========
+    // ========== MAIN PLAYER ==========
 
     async function showPlayer() {
       if (!selectedSong || !selectedInstrument) return;
@@ -1579,7 +1540,8 @@ const songsWithMarkers = {
         instrumentFileMap[selectedInstrument] || selectedInstrument;
 
       const combinedFile = `${selectedFolder}/${selectedSong}.mp3`;
-      const partFile = `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
+      const partFile =
+        `${selectedFolder}/${selectedSong}-${fileSuffix}.mp3`;
 
       instrumentSelection.style.display = 'none';
       songSelection.style.display = 'none';
@@ -1589,6 +1551,7 @@ const songsWithMarkers = {
         `${selectedInstrument.replace(/_/g, ' ')} - ${selectedSong}`;
 
       measureListContainer.innerHTML = '';
+
       const ul = document.createElement('ul');
       const markers = songsWithMarkers[selectedSong] || [];
 
@@ -1596,124 +1559,182 @@ const songsWithMarkers = {
         const li = document.createElement('li');
         li.textContent = marker.name;
         li.dataset.time = marker.time;
-        li.addEventListener('click', () => seekTo(marker.time));
+        li.addEventListener('click', () => syncSetTime(marker.time));
         ul.appendChild(li);
       });
+
       measureListContainer.appendChild(ul);
 
       loadingOverlay.style.display = 'flex';
-      loadingOverlay.textContent = 'Preparing streamed audio...';
+      loadingOverlay.textContent = 'Loading audio...';
+
       playPauseBtn.disabled = true;
       playPauseBtn.textContent = 'Play';
       playPauseBtn.classList.remove('playing');
+
       currentTimeDisplay.textContent = '0:00';
       totalTimeDisplay.textContent = '0:00';
-      waveformContainer.scrollLeft = 0;
-      zoomLevel = 1;
-      drawTimeline();
 
       try {
-        // The click on a song button is the user gesture that creates/resumes
-        // the AudioContext. No fetch-to-Blob or decodeAudioData is performed.
+        // Create the context synchronously within the song-selection gesture.
         ensureAudioContext();
 
-        partAudio = new Audio();
-        partAudio.preload = 'auto';
-        partAudio.crossOrigin = 'anonymous';
-        partAudio.playsInline = true;
+        if (DIAGNOSTIC_MODE) {
+          console.log('Attempting to load:');
+          console.log('  Part     →', partFile);
+          console.log('  Combined →', combinedFile);
+        }
 
-        combinedAudio = new Audio();
-        combinedAudio.preload = 'auto';
-        combinedAudio.crossOrigin = 'anonymous';
-        combinedAudio.playsInline = true;
-
-        partAudio.src = partFile;
-        combinedAudio.src = combinedFile;
-
-        const partMetadataPromise =
-          waitForMetadata(partAudio, 'Part', generation);
-
-        const combinedMetadataPromise =
-          waitForMetadata(combinedAudio, 'Combined', generation)
-            .catch(error => {
-              if (DIAGNOSTIC_MODE) {
-                console.warn(
-                  'Combined track unavailable; continuing with the part track only.',
-                  error
-                );
-              }
-              try {
-                combinedAudio.removeAttribute('src');
-                combinedAudio.load();
-              } catch (e) {}
-              combinedAudio = null;
-              return null;
-            });
-
-        const [partDuration, combinedDuration] = await Promise.all([
-          partMetadataPromise,
-          combinedMetadataPromise
+        const [partResp, combResp] = await Promise.all([
+          fetch(partFile),
+          fetch(combinedFile)
         ]);
 
         if (generation !== playerGeneration) return;
 
-        if (!Number.isFinite(partDuration) || partDuration <= 0) {
-          throw new Error('The part track has an invalid duration.');
+        if (!partResp.ok) {
+          if (DIAGNOSTIC_MODE) {
+            console.warn('Part file not found:', partFile);
+            console.warn('Status:', partResp.status);
+          }
+          loadingOverlay.textContent = 'Part not available';
+          return;
         }
 
-        playbackDuration = combinedDuration
-          ? Math.min(partDuration, combinedDuration)
-          : partDuration;
+        const partBlob = await partResp.blob();
+        const combBlob = combResp.ok ? await combResp.blob() : null;
 
-        if (
-          combinedDuration &&
-          Math.abs(partDuration - combinedDuration) > 0.25
-        ) {
-          console.warn('Track durations differ:', {
-            part: partDuration,
-            combined: combinedDuration
-          });
-        }
-
-        connectAudioGraph();
-
-        waveformPeaks = await loadOptionalWaveformPeaks(partFile, generation);
         if (generation !== playerGeneration) return;
 
-        playbackRate = parseFloat(speedSelect.value) || 1;
-        partAudio.playbackRate = playbackRate;
-        if (combinedAudio) combinedAudio.playbackRate = playbackRate;
+        if (DIAGNOSTIC_MODE && !combBlob) {
+          console.warn(
+            'Combined track missing; playing the part track only:',
+            combinedFile
+          );
+        }
 
+        loadingOverlay.textContent = 'Preparing audio...';
+
+        const partArrayBuffer = await partBlob.arrayBuffer();
+        const combinedArrayBuffer = combBlob
+          ? await combBlob.arrayBuffer()
+          : null;
+
+        if (generation !== playerGeneration) return;
+
+        const decodePromises = [
+          audioContext.decodeAudioData(partArrayBuffer.slice(0))
+        ];
+
+        if (combinedArrayBuffer) {
+          decodePromises.push(
+            audioContext.decodeAudioData(combinedArrayBuffer.slice(0))
+          );
+        }
+
+        const decodedTracks = await Promise.all(decodePromises);
+
+        if (generation !== playerGeneration) return;
+
+        partBuffer = decodedTracks[0];
+        combinedBuffer = decodedTracks[1] || null;
+
+        playbackDuration = combinedBuffer
+          ? Math.min(partBuffer.duration, combinedBuffer.duration)
+          : partBuffer.duration;
+
+        if (
+          combinedBuffer &&
+          Math.abs(partBuffer.duration - combinedBuffer.duration) > 0.25
+        ) {
+          console.warn(
+            'The two tracks have noticeably different durations:',
+            {
+              part: partBuffer.duration,
+              combined: combinedBuffer.duration
+            }
+          );
+        }
+
+        if (!playbackDuration || !Number.isFinite(playbackDuration)) {
+          throw new Error('The audio files have an invalid duration.');
+        }
+
+        connectAudioLimiter();
+        createPlayers();
+
+        partObjectUrl = URL.createObjectURL(partBlob);
+
+        // Reuse the decoded part-track samples for the waveform display.
+        const waveformChannels = [];
+        for (let channel = 0; channel < partBuffer.numberOfChannels; channel++) {
+          waveformChannels.push(partBuffer.getChannelData(channel));
+        }
+
+        const readyPromise = new Promise((resolve, reject) => {
+          wavesurferPart.once('ready', resolve);
+          wavesurferPart.once('error', reject);
+        });
+
+        wavesurferPart.load(
+          partObjectUrl,
+          waveformChannels,
+          partBuffer.duration
+        );
+
+        await readyPromise;
+
+        if (generation !== playerGeneration) return;
+
+        // WaveSurfer's media element is never used for audible playback.
+        wavesurferPart.setVolume(0);
+
+        wavesurferPart.on('interaction', newTime => {
+          if (Number.isFinite(newTime)) {
+            seekTo(newTime);
+          } else {
+            seekTo(wavesurferPart.getCurrentTime());
+          }
+        });
+
+        wavesurferPart.setTime(0);
+
+        const waveformDuration = wavesurferPart.getDuration();
+        if (waveformDuration > 0) {
+          const baseZoom =
+            waveformContainer.clientWidth / waveformDuration;
+          wavesurferPart.zoom(baseZoom);
+        }
+
+        zoomLevel = 1;
+        playbackRate = parseFloat(speedSelect.value) || 1;
         pauseTime = 0;
+
         totalTimeDisplay.textContent = formatTime(playbackDuration);
         currentTimeDisplay.textContent = '0:00';
 
-        drawTimeline();
         loadingOverlay.style.display = 'none';
         playPauseBtn.disabled = false;
 
         if (DIAGNOSTIC_MODE) {
-          console.log('Low-memory streaming player ready:', {
-            partFile,
-            combinedFile: combinedAudio ? combinedFile : 'Unavailable',
-            partDuration: partDuration.toFixed(2),
-            combinedDuration: combinedDuration
-              ? combinedDuration.toFixed(2)
-              : 'Unavailable',
+          console.log('Tracks ready:', {
+            partDuration: partBuffer.duration.toFixed(2),
+            combinedDuration: combinedBuffer
+              ? combinedBuffer.duration.toFixed(2)
+              : 'Not available',
             playbackDuration: playbackDuration.toFixed(2),
-            audioContextSampleRate: audioContext.sampleRate,
-            decodedAudioBuffers: 0
+            sampleRate: audioContext.sampleRate
           });
         }
+
       } catch (error) {
         if (generation !== playerGeneration) return;
 
-        console.error('Error preparing streamed audio:', error);
+        console.error('Error loading audio:', error);
         loadingOverlay.style.display = 'flex';
-        loadingOverlay.textContent =
-          `Audio preparation failed: ${error.message || 'Unknown error'}`;
+        loadingOverlay.textContent = 'Error loading audio';
         playPauseBtn.disabled = true;
-        pauseElements();
+        stopActiveSources();
         isPlaying = false;
       }
     }
@@ -1721,52 +1742,79 @@ const songsWithMarkers = {
     // ========== EVENT LISTENERS ==========
 
     playPauseBtn.addEventListener('click', () => {
-      if (isPlaying) syncPause();
-      else syncPlay(pauseTime);
+      if (isPlaying) {
+        syncPause();
+      } else {
+        syncPlay(pauseTime);
+      }
     });
 
+    // Change both active sources at the same AudioContext instant.
+    // No stop/restart is needed, avoiding interruptions during speed changes.
     speedSelect.addEventListener('change', () => {
       const newSpeed = parseFloat(speedSelect.value);
       if (!Number.isFinite(newSpeed) || newSpeed <= 0) return;
 
-      playbackRate = newSpeed;
-      if (partAudio) partAudio.playbackRate = newSpeed;
-      if (combinedAudio) combinedAudio.playbackRate = newSpeed;
+      if (isPlaying && audioContext) {
+        const now = audioContext.currentTime;
+        const currentPosition = getCurrentTime();
+
+        playbackStartOffset = currentPosition;
+        playbackStartContextTime = now;
+        playbackRate = newSpeed;
+
+        partBufferSource?.playbackRate.setValueAtTime(newSpeed, now);
+        combinedBufferSource?.playbackRate.setValueAtTime(newSpeed, now);
+      } else {
+        playbackRate = newSpeed;
+      }
     });
 
-    document.getElementById('part-volume').addEventListener('input', event => {
+    document.getElementById('part-volume').addEventListener('input', e => {
       if (!partGainNode || !audioContext) return;
+
       partGainNode.gain.setTargetAtTime(
-        parseFloat(event.target.value),
+        parseFloat(e.target.value),
         audioContext.currentTime,
         0.015
       );
     });
 
-    document.getElementById('combined-volume').addEventListener('input', event => {
+    document.getElementById('combined-volume').addEventListener('input', e => {
       if (!combinedGainNode || !audioContext) return;
+
       combinedGainNode.gain.setTargetAtTime(
-        parseFloat(event.target.value),
+        parseFloat(e.target.value),
         audioContext.currentTime,
         0.015
       );
     });
 
     zoomInBtn.addEventListener('click', () => {
-      if (!playbackDuration) return;
-      zoomLevel = Math.min(8, zoomLevel * 1.5);
-      drawTimeline();
+      if (!wavesurferPart) return;
+
+      const duration = wavesurferPart.getDuration();
+      if (!duration) return;
+
+      zoomLevel *= 1.5;
+      const base = waveformContainer.clientWidth / duration;
+      wavesurferPart.zoom(base * zoomLevel);
     });
 
     zoomOutBtn.addEventListener('click', () => {
-      if (!playbackDuration) return;
+      if (!wavesurferPart) return;
+
+      const duration = wavesurferPart.getDuration();
+      if (!duration) return;
+
       zoomLevel = Math.max(1, zoomLevel / 1.5);
-      drawTimeline();
+      const base = waveformContainer.clientWidth / duration;
+      wavesurferPart.zoom(base * zoomLevel);
     });
 
-    songBackBtn.addEventListener('click', showSongSelection);
-
-    window.addEventListener('resize', drawTimeline);
+    songBackBtn.addEventListener('click', () => {
+      showSongSelection();
+    });
 
     // ========== INIT ==========
 
@@ -1774,7 +1822,7 @@ const songsWithMarkers = {
     const urlInst = params.get('instrument');
 
     if (urlInst) {
-      selectedInstrument = urlInst;
+      selectedInstrument = decodeURIComponent(urlInst);
       showSongSelection();
     } else {
       showInstrumentSelection();
@@ -1791,14 +1839,13 @@ const songsWithMarkers = {
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
 
-      if (!parallaxImage.naturalWidth || !parallaxImage.naturalHeight) return;
-
       const scale = Math.max(
         viewportWidth / parallaxImage.naturalWidth,
         viewportHeight / parallaxImage.naturalHeight
       );
 
-      renderedBackgroundHeight = parallaxImage.naturalHeight * scale;
+      renderedBackgroundHeight =
+        parallaxImage.naturalHeight * scale;
 
       document.body.style.setProperty(
         '--background-height',
@@ -1822,11 +1869,15 @@ const songsWithMarkers = {
     }
 
     parallaxImage.onload = updateParallaxBackground;
-    window.addEventListener('scroll', updateParallaxBackground, { passive: true });
+
+    window.addEventListener('scroll', updateParallaxBackground, {
+      passive: true
+    });
+
     window.addEventListener('resize', updateParallaxBackground);
     window.addEventListener('load', updateParallaxBackground);
-    updateParallaxBackground();
 
+    updateParallaxBackground();
   </script>
 
 </body>
