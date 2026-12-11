@@ -363,8 +363,8 @@
                     Tuner
                 </a>
 
-                <a href="https://biphband.github.io/camera/">
-                    Video Recorder
+                <a href="https://biphband.github.io/cuecards/">
+                    Mr. Grinch
                 </a>
 
                 <a href="mailto:garrison.tubbs-biph@basischina.com">
