@@ -7,8 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#10251F">
-<title>You're a Mean One, Mr. Grinch</title>
-<link rel="icon" href="../icons/BGicon.png">
+
+<title>You're a Mean One, Mr. Grinch — Cue Cards</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
@@ -528,8 +529,47 @@ footer {
   transition: opacity .3s;
 }
 
-:fullscreen .controls:hover {
+ :fullscreen .controls:hover {
   opacity: 1;
+}
+
+/* Keep the stage clear in fullscreen: hide site branding and shared navigation. */
+:fullscreen #shared-menu,
+:fullscreen header .brand {
+  display: none !important;
+}
+
+/* Swipe page turns use a horizontal slide; tap navigation keeps the fade. */
+#slide.swipe-out-left {
+  opacity: 1;
+  transform: translateX(-100%);
+  transition: transform .28s cubic-bezier(.65, 0, .35, 1);
+}
+
+#slide.swipe-out-right {
+  opacity: 1;
+  transform: translateX(100%);
+  transition: transform .28s cubic-bezier(.65, 0, .35, 1);
+}
+
+#slide.swipe-in-from-left,
+#slide.swipe-in-from-right {
+  opacity: 1;
+  transition: none;
+}
+
+#slide.swipe-in-from-left {
+  transform: translateX(-100%);
+}
+
+#slide.swipe-in-from-right {
+  transform: translateX(100%);
+}
+
+#slide.swipe-in-from-left.swipe-settle,
+#slide.swipe-in-from-right.swipe-settle {
+  transform: translateX(0);
+  transition: transform .28s cubic-bezier(.2, .8, .2, 1);
 }
 
 /* ==========================================
@@ -582,7 +622,7 @@ footer {
 
   <header>
     <div class="brand">BIPH MUSIC</div>
-    <div id="counter">01 / 06</div>
+    <div id="counter">01 / 05</div>
   </header>
 
   <main id="slide">
@@ -712,13 +752,6 @@ const slides = [
 
       `<span class="red large italic">STINK · STANK · STUNK</span>`
     ]
-  },
-
-
-  // BLANK FINAL SLIDE
-
-  {
-    type: "blank"
   }
 
 ];
@@ -735,118 +768,110 @@ const presentation = document.getElementById('presentation');
 const slide = document.getElementById('slide');
 const content = document.getElementById('content');
 
-function render() {
+function updateSlideContent() {
+
+  const item = slides[current];
+  let html = "";
+
+  // TITLE CARD
+  if (item.type === 'title') {
+
+    html = `
+      <div class="title-card">
+        <div class="pretitle">A CHRISTMAS PERFORMANCE</div>
+        <div class="title-line">YOU'RE A</div>
+        <div class="title-line title-red">MEAN ONE</div>
+        <div class="title-subtitle">Mr. Grinch</div>
+      </div>
+    `;
+
+  } else {
+
+    html = `
+      <div class="eyebrow">${item.title}</div>
+    `;
+
+    item.lines.forEach((line, index) => {
+      html += `
+        <div class="cue-line">${line}</div>
+      `;
+
+      if (index !== item.lines.length - 1) {
+        html += `<div class="phrase-gap"></div>`;
+      }
+    });
+
+  }
+
+  content.innerHTML = html;
+
+  // UPDATE SLIDE COUNTER
+  document.getElementById('counter').textContent =
+    String(current + 1).padStart(2, '0') +
+    ' / ' +
+    String(slides.length).padStart(2, '0');
+
+  // UPDATE PROGRESS BAR
+  document.getElementById('progress').style.width =
+    ((current + 1) / slides.length * 100) + '%';
+
+  fitText();
+
+}
+
+function render(transition = 'tap', direction = 0) {
 
   if (busy) return;
-
   busy = true;
 
+  // Clear any previous swipe state before starting a new transition.
+  slide.classList.remove(
+    'changing',
+    'swipe-out-left',
+    'swipe-out-right',
+    'swipe-in-from-left',
+    'swipe-in-from-right',
+    'swipe-settle'
+  );
+
+  if (transition === 'swipe') {
+
+    const outgoingClass = direction < 0 ? 'swipe-out-left' : 'swipe-out-right';
+    const incomingClass = direction < 0 ? 'swipe-in-from-right' : 'swipe-in-from-left';
+
+    slide.classList.add(outgoingClass);
+
+    setTimeout(() => {
+
+      updateSlideContent();
+
+      slide.classList.remove(outgoingClass);
+      slide.classList.add(incomingClass);
+
+      // Establish the incoming off-screen position before animating it into view.
+      void slide.offsetWidth;
+
+      requestAnimationFrame(() => {
+        slide.classList.add('swipe-settle');
+
+        setTimeout(() => {
+          slide.classList.remove(incomingClass, 'swipe-settle');
+          busy = false;
+        }, 300);
+      });
+
+    }, 280);
+
+    return;
+  }
+
+  // Tap / button / keyboard navigation retains the original fade transition.
   slide.classList.add('changing');
 
   setTimeout(() => {
-
-    const item = slides[current];
-
-    let html = "";
-
-    // Blank page styling
-
-    presentation.classList.toggle(
-      'is-blank',
-      item.type === 'blank'
-    );
-
-
-    // TITLE CARD
-
-    if (item.type === 'title') {
-
-      html = `
-        <div class="title-card">
-
-          <div class="pretitle">
-            A CHRISTMAS PERFORMANCE
-          </div>
-
-          <div class="title-line">
-            YOU'RE A
-          </div>
-
-          <div class="title-line title-red">
-            MEAN ONE
-          </div>
-
-          <div class="title-subtitle">
-            Mr. Grinch
-          </div>
-
-        </div>
-      `;
-
-    }
-
-
-    // BLANK FINAL PAGE
-
-    else if (item.type === 'blank') {
-
-      html = '';
-
-    }
-
-
-    // LYRIC VERSE PAGES
-
-    else {
-
-      html = `
-        <div class="eyebrow">
-          ${item.title}
-        </div>
-      `;
-
-      item.lines.forEach((line, index) => {
-
-        html += `
-          <div class="cue-line">
-            ${line}
-          </div>
-        `;
-
-        if (index !== item.lines.length - 1) {
-
-          html += `<div class="phrase-gap"></div>`;
-
-        }
-
-      });
-
-    }
-
-
-    content.innerHTML = html;
-
-
-    // UPDATE SLIDE COUNTER
-
-    document.getElementById('counter').textContent =
-      String(current + 1).padStart(2, '0') +
-      ' / ' +
-      String(slides.length).padStart(2, '0');
-
-
-    // UPDATE PROGRESS BAR
-
-    document.getElementById('progress').style.width =
-      ((current + 1) / slides.length * 100) + '%';
-
-
+    updateSlideContent();
     slide.classList.remove('changing');
-
-    fitText();
-
     busy = false;
-
   }, 200);
 
 }
@@ -927,24 +952,20 @@ function fitText() {
 // NAVIGATION
 // ==========================================
 
-function next() {
+function next(transition = 'tap') {
 
   if (current < slides.length - 1) {
-
     current++;
-    render();
-
+    render(transition, -1);
   }
 
 }
 
-function previous() {
+function previous(transition = 'tap') {
 
   if (current > 0) {
-
     current--;
-    render();
-
+    render(transition, 1);
   }
 
 }
@@ -1001,6 +1022,7 @@ document.addEventListener('keydown', e => {
 
 });
 
+
 // ==========================================
 // TOUCH / SWIPE NAVIGATION
 // ==========================================
@@ -1010,6 +1032,15 @@ let touchStartY = 0;
 
 const SWIPE_THRESHOLD = 50;
 const SWIPE_RESTRAINT = 80;
+let suppressClickUntil = 0;
+
+// iOS may synthesize a click after touchend; suppress it after a recognized swipe.
+presentation.addEventListener('click', e => {
+  if (Date.now() < suppressClickUntil) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}, true);
 
 presentation.addEventListener('touchstart', e => {
 
@@ -1019,7 +1050,6 @@ presentation.addEventListener('touchstart', e => {
   touchStartY = e.touches[0].clientY;
 
 }, { passive: true });
-
 
 presentation.addEventListener('touchend', e => {
 
@@ -1031,17 +1061,19 @@ presentation.addEventListener('touchend', e => {
   const diffX = touchEndX - touchStartX;
   const diffY = touchEndY - touchStartY;
 
-  // Only respond to deliberate horizontal swipes.
+  // Require a deliberate horizontal gesture; ignore taps and vertical movement.
   if (
     Math.abs(diffX) > SWIPE_THRESHOLD &&
     Math.abs(diffY) < SWIPE_RESTRAINT &&
     Math.abs(diffX) > Math.abs(diffY) * 1.5
   ) {
 
+    suppressClickUntil = Date.now() + 500;
+
     if (diffX < 0) {
-      next();      // Swipe left = next slide
+      next('swipe');
     } else {
-      previous();  // Swipe right = previous slide
+      previous('swipe');
     }
 
   }
