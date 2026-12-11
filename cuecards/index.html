@@ -118,7 +118,8 @@ header {
   left: 0;
   right: 0;
 
-  padding: 20px 30px;
+  /* Leave room for the shared hamburger menu in the upper-left corner. */
+  padding: 20px 30px 20px 70px;
 
   display: flex;
   justify-content: space-between;
@@ -153,7 +154,14 @@ header {
   align-items: center;
   justify-content: center;
 
-  padding: 55px 5vw 50px;
+  /*
+     Keep the cue area clear of the header, footer, menu and controls.
+     The vertical spacing responds to viewport height, not just width.
+  */
+  padding:
+    clamp(78px, 12vh, 118px)
+    5vw
+    clamp(82px, 11vh, 108px);
 
   opacity: 1;
   transform: translateY(0);
@@ -179,6 +187,7 @@ header {
   justify-content: center;
 
   gap: clamp(3px, .7vh, 9px);
+  min-height: 0;
 }
 
 /* ==========================================
@@ -202,6 +211,7 @@ header {
 
 .cue-line {
   width: 100%;
+  flex-shrink: 0;
   text-align: center;
 
   white-space: nowrap;
@@ -290,6 +300,7 @@ header {
 .title-card {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
 
@@ -383,6 +394,15 @@ footer {
 }
 
 /* ==========================================
+   SITE-LOCAL SHARED MENU POSITION
+========================================== */
+
+/* Raise the shared menu on this page without changing ../menu.js. */
+#shared-menu .hamburger-menu {
+  top: calc(18px + env(safe-area-inset-top)) !important;
+}
+
+/* ==========================================
    CONTROLS
 ========================================== */
 
@@ -390,16 +410,25 @@ footer {
   position: absolute;
   z-index: 8;
 
-  right: 25px;
-  bottom: 15px; /* Distance from bottom of screen */
+  right: 20px;
+  bottom: 12px;
 
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
 }
 
-button {
-  width: 38px;
-  height: 38px;
+.controls .control-button {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
 
   border-radius: 50%;
   border: 1px solid rgba(255,255,255,.2);
@@ -408,13 +437,51 @@ button {
   color: var(--cream);
 
   cursor: pointer;
+  font-family: Arial, sans-serif;
   font-size: 18px;
+  line-height: 1;
 
   transition: background .2s;
 }
 
-button:hover {
+.controls .control-button:hover {
   background: var(--red);
+}
+
+/* Lightweight corner marks read as a fullscreen icon, not a solid square. */
+.fullscreen-icon {
+  display: block;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  background:
+    linear-gradient(currentColor, currentColor) left top / 5px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) left top / 1.5px 5px no-repeat,
+    linear-gradient(currentColor, currentColor) right top / 5px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) right top / 1.5px 5px no-repeat,
+    linear-gradient(currentColor, currentColor) left bottom / 5px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) left bottom / 1.5px 5px no-repeat,
+    linear-gradient(currentColor, currentColor) right bottom / 5px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) right bottom / 1.5px 5px no-repeat;
+}
+
+.nav-arrow {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  flex: 0 0 8px;
+}
+
+.nav-arrow.previous {
+  transform: rotate(-135deg);
+  margin-left: 3px;
+}
+
+.nav-arrow.next {
+  transform: rotate(45deg);
+  margin-right: 3px;
 }
 
 /* ==========================================
@@ -473,7 +540,10 @@ button:hover {
 @media(max-width: 700px) {
 
   #slide {
-    padding: 65px 4vw 60px;
+    padding:
+      clamp(68px, 13vh, 88px)
+      4vw
+      clamp(72px, 12vh, 84px);
   }
 
   .content {
@@ -485,7 +555,7 @@ button:hover {
   }
 
   header {
-    padding: 15px 18px;
+    padding: 15px 18px 15px 62px;
   }
 
   footer {
@@ -493,8 +563,8 @@ button:hover {
   }
 
   .controls {
-    right: 15px;
-    bottom: 15px;
+    right: 12px;
+    bottom: 10px;
   }
 
 }
@@ -503,6 +573,9 @@ button:hover {
 </head>
 
 <body>
+
+<!-- Shared site navigation; menu.js injects the menu into this element. -->
+<div id="shared-menu"></div>
 
 <div id="presentation">
 
@@ -525,14 +598,22 @@ button:hover {
   </footer>
 
   <div class="controls">
-    <button onclick="previous()" aria-label="Previous">‹</button>
-    <button onclick="toggleFullscreen()" aria-label="Fullscreen">⛶</button>
-    <button onclick="next()" aria-label="Next">›</button>
+    <button class="control-button" onclick="previous()" aria-label="Previous">
+      <span class="nav-arrow previous" aria-hidden="true"></span>
+    </button>
+    <button class="control-button" onclick="toggleFullscreen()" aria-label="Fullscreen" title="Fullscreen">
+      <span class="fullscreen-icon" aria-hidden="true"></span>
+    </button>
+    <button class="control-button" onclick="next()" aria-label="Next">
+      <span class="nav-arrow next" aria-hidden="true"></span>
+    </button>
   </div>
 
   <div class="progress" id="progress"></div>
 
 </div>
+
+<script src="../menu.js" defer></script>
 
 <script>
 
@@ -605,8 +686,6 @@ const slides = [
 
       `<small>Of a</small> <span class="red large">SEASICK CROCODILE</span> <small>Mister Grinch</small>`,
 
-      `<small>Given a choice between the two of you</small>`,
-
       `<span class="gold">CHOICE</span> <small>between the</small> <span class="red">TWO</span>`,
 
       `<span class="cream large">SEASICK CROCODILE</span>`
@@ -632,7 +711,7 @@ const slides = [
 
       `<small>that best describe you</small>`,
 
-      `<span class="gold">I QUOTE</span>`,
+      `<span class="gold">As follows:</span>`,
 
       `<span class="red large italic">STINK · STANK · STUNK</span>`
     ]
@@ -799,7 +878,8 @@ function fitText() {
     const availableHeight = content.clientHeight;
     const availableWidth = content.clientWidth;
 
-    let totalHeight = content.scrollHeight;
+    // scrollHeight includes content extending beyond the available viewport box.
+    let totalHeight = Math.max(content.scrollHeight, content.getBoundingClientRect().height);
     let widestLine = 0;
 
     targets.forEach(element => {
@@ -822,9 +902,10 @@ function fitText() {
       widthRatio
     );
 
-    // Leave a small safety margin.
+    // Leave a little extra safety margin for font rendering differences,
+    // especially on widescreen Windows displays.
 
-    scale *= 0.97;
+    scale *= 0.93;
 
     if (scale < 1) {
 
@@ -923,12 +1004,62 @@ document.addEventListener('keydown', e => {
 
 });
 
+// ==========================================
+// TOUCH / SWIPE NAVIGATION
+// ==========================================
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+const SWIPE_THRESHOLD = 50;
+const SWIPE_RESTRAINT = 80;
+
+presentation.addEventListener('touchstart', e => {
+
+  if (e.touches.length !== 1) return;
+
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+
+}, { passive: true });
+
+
+presentation.addEventListener('touchend', e => {
+
+  if (e.changedTouches.length !== 1) return;
+
+  const touchEndX = e.changedTouches[0].clientX;
+  const touchEndY = e.changedTouches[0].clientY;
+
+  const diffX = touchEndX - touchStartX;
+  const diffY = touchEndY - touchStartY;
+
+  // Only respond to deliberate horizontal swipes.
+  if (
+    Math.abs(diffX) > SWIPE_THRESHOLD &&
+    Math.abs(diffY) < SWIPE_RESTRAINT &&
+    Math.abs(diffX) > Math.abs(diffY) * 1.5
+  ) {
+
+    if (diffX < 0) {
+      next();      // Swipe left = next slide
+    } else {
+      previous();  // Swipe right = previous slide
+    }
+
+  }
+
+}, { passive: true });
+
 
 // ==========================================
 // RESIZE HANDLING
 // ==========================================
 
 window.addEventListener('resize', fitText);
+window.addEventListener('orientationchange', () => {
+  requestAnimationFrame(fitText);
+});
 
 
 // ==========================================
