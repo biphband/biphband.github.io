@@ -362,7 +362,7 @@
                     Mr. Grinch
                 </a>
 
-                <a href="https://biphband.github.io/seatingchart.html">
+                <a href="https://biphband.github.io/seatingchart">
                     Seating Chart
                 </a>
 
