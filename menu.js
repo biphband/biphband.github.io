@@ -22,25 +22,20 @@
            Individual websites can override them in their own CSS.
         */
 
-       :root {
-    /* Default colors — individual websites can override these */
+        :root {
+            /* Default colors — individual websites can override these */
 
-// background: var(--menu-background, linear-gradient(
-//     145deg,
-//     rgba(39, 70, 119, 0.85),
-//     rgba(17, 43, 83, 0.82)
-// ));
+            --menu-text: #ffffff;
+            --menu-link-text: rgba(255, 255, 255, 0.97);
+            --menu-footer-text: rgba(255, 255, 255, 0.85);
 
-    --menu-text: #ffffff;
-    --menu-link-text: rgba(255, 255, 255, 0.97);
-    --menu-footer-text: rgba(255, 255, 255, 0.85);
+            --menu-hover: rgba(255, 255, 255, 0.12);
+            --menu-active: rgba(255, 255, 255, 0.18);
 
-    --menu-hover: rgba(255, 255, 255, 0.12);
-    --menu-active: rgba(255, 255, 255, 0.18);
+            --menu-border: rgba(255, 255, 255, 0.30);
+            --menu-accent: rgba(255, 255, 255, 0.8);
+        }
 
-    --menu-border: rgba(255, 255, 255, 0.30);
-    --menu-accent: rgba(255, 255, 255, 0.8);
-}
         .hamburger-menu {
             position: fixed;
             top: calc(30px + env(safe-area-inset-top));
@@ -367,6 +362,10 @@
                     Mr. Grinch
                 </a>
 
+                <a href="https://biphband.github.io/seatingchart.html">
+                    Seating Chart
+                </a>
+
                 <a href="mailto:garrison.tubbs-biph@basischina.com">
                     Contact
                 </a>
@@ -378,6 +377,7 @@
                         class="qr-image"
                         onerror="this.onerror=null; this.src='../qr.png';"
                     >
+
                     © Garrison Tubbs 2026
                 </div>
 
